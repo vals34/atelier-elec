@@ -19,3 +19,5 @@ Rien à installer. On ouvre le lien, on réagence, on marche. Le plan reste dans
 - **Débutant** : le minimum utile.
 - **Vide** : pièce seule.
 - **Miroir** : inverse pour un gaucher.
+
+**Détail élevé / fluide** règle l’éclairage, les ombres et l’occlusion. Le choix est mémorisé à part du plan, pour ne pas casser un agencement déjà enregistré.

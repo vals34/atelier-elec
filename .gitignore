@@ -10,4 +10,5 @@ AGENTS.md
 .env
 .env.*
 dist
+dist-pages
 .DS_Store
