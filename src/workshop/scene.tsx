@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { Item } from "./data";
 import { Model } from "./models";
 import { M } from "./materials";
+import { penalty, slide } from "./physics";
 import { useWorkshop } from "./store";
 
 function Room() {
@@ -61,6 +62,8 @@ function Piece({ item }: { item: Item }) {
   const selected = useWorkshop((s) => s.selectedId === item.id);
   const gizmo = useWorkshop((s) => s.gizmo);
   const arrange = useWorkshop((s) => s.mode === "arrange");
+  const good = useRef({ x: item.position[0], y: item.position[1], z: item.position[2], ry: item.rotationY });
+  const allow = useRef(0);
   return (
     <>
       <group
@@ -84,11 +87,35 @@ function Piece({ item }: { item: Item }) {
           rotationSnap={Math.PI / 12}
           showX={gizmo === "translate"}
           showZ={gizmo === "translate"}
-          onMouseUp={() => {
-            const p = obj.position;
-            const y = Math.max(0, p.y);
+          onMouseDown={() => {
+            good.current = { x: obj.position.x, y: obj.position.y, z: obj.position.z, ry: obj.rotation.y };
+            const others = useWorkshop.getState().items.filter((it) => it.id !== item.id);
+            allow.current = penalty(
+              { ...item, position: [obj.position.x, obj.position.y, obj.position.z], rotationY: obj.rotation.y },
+              others,
+            );
+          }}
+          onObjectChange={() => {
+            const y = Math.max(0, obj.position.y);
             obj.position.y = y;
-            useWorkshop.getState().commit(item.id, [round(p.x), round(y), round(p.z)], obj.rotation.y);
+            const trial: Item = {
+              ...item,
+              position: [obj.position.x, y, obj.position.z],
+              rotationY: obj.rotation.y,
+            };
+            const others = useWorkshop.getState().items.filter((it) => it.id !== item.id);
+            if (penalty(trial, others) > allow.current) {
+              obj.position.set(good.current.x, good.current.y, good.current.z);
+              obj.rotation.y = good.current.ry;
+            } else {
+              good.current = { x: obj.position.x, y, z: obj.position.z, ry: obj.rotation.y };
+            }
+          }}
+          onMouseUp={() => {
+            const p = good.current;
+            obj.position.set(p.x, p.y, p.z);
+            obj.rotation.y = p.ry;
+            useWorkshop.getState().commit(item.id, [round(p.x), round(p.y), round(p.z)], p.ry);
           }}
         />
       )}
@@ -119,7 +146,7 @@ const up = new THREE.Vector3(0, 1, 0);
 const held = new Set<string>();
 const injected = new Set<string>();
 
-const FOLLOW = 2.05;
+const FOLLOW = 1.55;
 const EYE = 1.72;
 
 const pilot = {
@@ -273,7 +300,7 @@ export function Walker() {
       },
       face: () => {
         pilot.x = 0;
-        pilot.z = 1.2 - FOLLOW;
+        pilot.z = 0.55;
         pilot.yaw = 0;
         pilot.pitch = 0;
         placeCamera(camera);
@@ -317,9 +344,17 @@ export function Walker() {
     const len = move.length();
     if (len > 1) move.multiplyScalar(1 / len);
     move.multiplyScalar(2.4 * dt);
-    pilot.x = THREE.MathUtils.clamp(pilot.x + move.x, -3.35, 3.35);
-    pilot.z = THREE.MathUtils.clamp(pilot.z + move.z, -2.35, 2.15);
-    speed.current = dt > 0 ? move.length() / dt : 0;
+    const items = useWorkshop.getState().items;
+    const fromX = pilot.x;
+    const fromZ = pilot.z;
+    const steps = 4;
+    for (let i = 0; i < steps; i++) {
+      const next = slide(pilot.x, pilot.z, pilot.x + move.x / steps, pilot.z + move.z / steps, items);
+      pilot.x = next.x;
+      pilot.z = next.z;
+    }
+    const moved = Math.hypot(pilot.x - fromX, pilot.z - fromZ);
+    speed.current = dt > 0 ? moved / dt : 0;
     pilot.moving = speed.current > 0.15;
     if (pilot.moving) pilot.phase += speed.current * dt * 7;
     placeCamera(camera);

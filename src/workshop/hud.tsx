@@ -29,6 +29,7 @@ export function Hud() {
         <div className="mr-auto min-w-0">
           <p className="font-mono text-xs tracking-wide text-accent-2">ATELIER ÉLEC</p>
           <h1 className="text-base font-semibold leading-tight">L’atelier qu’on réagence</h1>
+          <p className="text-xs text-muted">Ouvert ici, sans installation. Le plan reste dans ce navigateur.</p>
         </div>
         <button type="button" className={tab(mode === "arrange")} onClick={() => useWorkshop.getState().setMode("arrange")}>
           Agencer

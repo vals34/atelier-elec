@@ -1,6 +1,8 @@
 # Atelier Élec
 
-Atelier d’électronique en 3D, dans le navigateur. On réagence le poste, on marche dedans avec un personnage, et on compare les plans.
+On l’ouvre dans le navigateur, sans rien installer. Chaque navigateur garde son propre plan (pas de compte). **Exporter** / **Importer** sert à passer un agencement à quelqu’un d’autre.
+
+Les meubles, les murs et le personnage se bloquent : on ne traverse ni un établi en le déplaçant, ni en marchant.
 
 ## Lancer
 

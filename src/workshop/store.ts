@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { CATALOG, presetBeginner, presetIdeal, type Hand, type Item, type Kind } from "./data";
+import { freeSpot, penalty } from "./physics";
 
 export type Mode = "arrange" | "visit";
 export type Gizmo = "translate" | "rotate";
@@ -71,18 +72,24 @@ export const useWorkshop = create<State>((set) => ({
       items: s.items.map((it) => (it.id === id ? { ...it, position, rotationY } : it)),
     })),
   nudge: (id, position) =>
-    set((s) => ({
-      past: [...s.past, s.items].slice(-30),
-      items: s.items.map((it) => (it.id === id ? { ...it, position } : it)),
-    })),
+    set((s) => {
+      const current = s.items.find((it) => it.id === id);
+      if (!current) return s;
+      const trial = { ...current, position };
+      const others = s.items.filter((it) => it.id !== id);
+      if (penalty(trial, others) > penalty(current, others)) return s;
+      return {
+        past: [...s.past, s.items].slice(-30),
+        items: s.items.map((it) => (it.id === id ? { ...it, position } : it)),
+      };
+    }),
   add: (kind) =>
     set((s) => {
       const spec = CATALOG.find((c) => c.kind === kind)!;
-      const n = s.items.length;
       const item: Item = {
         id: uid(kind),
         kind,
-        position: [-1.1 + (n % 4) * 0.55, spec.spawnY, 0.9],
+        position: freeSpot(s.items, kind, spec.spawnY),
         rotationY: 0,
       };
       return { past: [...s.past, s.items].slice(-30), items: [...s.items, item], selectedId: item.id };
