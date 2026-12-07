@@ -1,15 +1,16 @@
 import { useRef } from "react";
 import { BENCH_Y } from "./materials";
 import { CATALOG, GROUPS, entry, layoutScore, type Kind } from "./data";
+import { useQuality } from "./quality";
 import { useWorkshop } from "./store";
 
 export function Hud() {
   const items = useWorkshop((s) => s.items);
   const selectedId = useWorkshop((s) => s.selectedId);
   const mode = useWorkshop((s) => s.mode);
-  const gizmo = useWorkshop((s) => s.gizmo);
   const hand = useWorkshop((s) => s.hand);
   const catalogOpen = useWorkshop((s) => s.catalogOpen);
+  const quality = useQuality((s) => s.quality);
   const fileRef = useRef<HTMLInputElement>(null);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const score = layoutScore(items, hand);
@@ -29,41 +30,90 @@ export function Hud() {
         <div className="mr-auto min-w-0">
           <p className="font-mono text-xs tracking-wide text-accent-2">ATELIER ÉLEC</p>
           <h1 className="text-base font-semibold leading-tight">L’atelier qu’on réagence</h1>
-          <p className="text-xs text-muted">Ouvert ici, sans installation. Le plan reste dans ce navigateur.</p>
+          <p className="text-xs text-muted">
+            Ouvert ici, sans installation. Le plan reste dans ce navigateur.
+          </p>
         </div>
-        <button type="button" className={tab(mode === "arrange")} onClick={() => useWorkshop.getState().setMode("arrange")}>
+        <button
+          type="button"
+          className={tab(mode === "arrange")}
+          onClick={() => useWorkshop.getState().setMode("arrange")}
+        >
           Agencer
         </button>
-        <button type="button" className={tab(mode === "visit")} onClick={() => useWorkshop.getState().setMode("visit")}>
+        <button
+          type="button"
+          className={tab(mode === "visit")}
+          onClick={() => useWorkshop.getState().setMode("visit")}
+        >
           Visiter
         </button>
-        <button type="button" className="md:hidden rounded-md bg-surface px-3 py-2 text-sm" onClick={() => useWorkshop.getState().setCatalogOpen(!catalogOpen)}>
+        <button
+          type="button"
+          className={tab(quality === "high")}
+          onClick={() => useQuality.getState().toggle()}
+        >
+          {quality === "high" ? "Détail élevé" : "Détail fluide"}
+        </button>
+        <button
+          type="button"
+          className="md:hidden rounded-md bg-surface px-3 py-2 text-sm"
+          onClick={() => useWorkshop.getState().setCatalogOpen(!catalogOpen)}
+        >
           Catalogue
         </button>
-        <span className="rounded-md bg-surface px-3 py-2 font-mono text-sm text-accent-2">{score.value}/100</span>
+        <span className="rounded-md bg-surface px-3 py-2 font-mono text-sm text-accent-2">
+          {score.value}/100
+        </span>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className={`pointer-events-auto m-3 flex w-full max-w-xs flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface/95 p-3 md:flex ${catalogOpen ? "absolute inset-x-3 bottom-3 max-h-[70%] flex" : "hidden md:flex"}`}>
+        <aside
+          className={`pointer-events-auto m-3 flex w-full max-w-xs flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface/95 p-3 md:flex ${catalogOpen ? "absolute inset-x-3 bottom-3 max-h-[70%] flex" : "hidden md:flex"}`}
+        >
           <div className="flex gap-2">
-            <button type="button" className="flex-1 rounded-md bg-accent px-2 py-2 text-sm text-bg" onClick={() => useWorkshop.getState().applyPreset("ideal")}>
+            <button
+              type="button"
+              className="flex-1 rounded-md bg-accent px-2 py-2 text-sm text-bg"
+              onClick={() => useWorkshop.getState().applyPreset("ideal")}
+            >
               Idéal
             </button>
-            <button type="button" className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().applyPreset("beginner")}>
+            <button
+              type="button"
+              className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => useWorkshop.getState().applyPreset("beginner")}
+            >
               Débutant
             </button>
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().applyPreset("empty")}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => useWorkshop.getState().applyPreset("empty")}
+            >
               Vide
             </button>
           </div>
           <div className="flex gap-2">
-            <button type="button" className={tab(hand === "right")} onClick={() => useWorkshop.getState().setHand("right")}>
+            <button
+              type="button"
+              className={tab(hand === "right")}
+              onClick={() => useWorkshop.getState().setHand("right")}
+            >
               Droitier
             </button>
-            <button type="button" className={tab(hand === "left")} onClick={() => useWorkshop.getState().setHand("left")}>
+            <button
+              type="button"
+              className={tab(hand === "left")}
+              onClick={() => useWorkshop.getState().setHand("left")}
+            >
               Gaucher
             </button>
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().mirror()}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => useWorkshop.getState().mirror()}
+            >
               Miroir
             </button>
           </div>
@@ -95,15 +145,33 @@ export function Hud() {
 
         <aside className="pointer-events-auto m-3 hidden w-72 flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface/95 p-3 md:flex">
           <Score value={score.value} notes={score.notes} />
-          {selected ? <Selection id={selected.id} kind={selected.kind} y={selected.position[1]} /> : <p className="text-sm text-muted">Cliquez un objet pour le déplacer. Les anneaux au sol partent de la première chaise.</p>}
+          {selected ? (
+            <Selection id={selected.id} kind={selected.kind} y={selected.position[1]} />
+          ) : (
+            <p className="text-sm text-muted">
+              Cliquez un objet pour le déplacer. Les anneaux au sol partent de la première chaise.
+            </p>
+          )}
           <div className="mt-auto flex flex-wrap gap-2">
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().undo()}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => useWorkshop.getState().undo()}
+            >
               Annuler
             </button>
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={download}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={download}
+            >
               Exporter
             </button>
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => fileRef.current?.click()}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => fileRef.current?.click()}
+            >
               Importer
             </button>
             <input
@@ -114,10 +182,13 @@ export function Hud() {
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
-                file.text().then((text) => {
-                  const data = JSON.parse(text) as { items?: typeof items };
-                  if (Array.isArray(data.items)) useWorkshop.getState().replaceAll(data.items);
-                }).catch(() => undefined);
+                file
+                  .text()
+                  .then((text) => {
+                    const data = JSON.parse(text) as { items?: typeof items };
+                    if (Array.isArray(data.items)) useWorkshop.getState().replaceAll(data.items);
+                  })
+                  .catch(() => undefined);
                 e.target.value = "";
               }}
             />
@@ -128,7 +199,8 @@ export function Hud() {
       {mode === "visit" && (
         <div className="pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-2">
           <p className="pointer-events-none rounded-md bg-bg/80 px-3 py-2 text-sm">
-            Cliquez dans la vue pour incarner le personnage. ZQSD, flèches ou le joystick pour marcher. Souris pour regarder. Échap pour lâcher.
+            Cliquez dans la vue pour incarner le personnage. ZQSD, flèches ou le joystick pour
+            marcher. Souris pour regarder. Échap pour lâcher.
           </p>
           <Joystick />
         </div>
@@ -136,7 +208,8 @@ export function Hud() {
 
       {mode === "arrange" && (
         <p className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-md bg-bg/75 px-3 py-2 text-xs text-muted md:block">
-          Souris : tourner · molette : zoom · flèches du gizmo : déplacer · vert = avant-bras · laiton = bras tendu
+          Souris : tourner · molette : zoom · flèches du gizmo : déplacer · vert = avant-bras ·
+          laiton = bras tendu
         </p>
       )}
     </div>
@@ -169,10 +242,18 @@ function Selection({ id, kind, y }: { id: string; kind: Kind; y: number }) {
       <h2 className="text-sm font-semibold">{info.label}</h2>
       <p className="text-xs text-muted">{info.tip}</p>
       <div className="flex gap-2">
-        <button type="button" className={tab(gizmo === "translate")} onClick={() => useWorkshop.getState().setGizmo("translate")}>
+        <button
+          type="button"
+          className={tab(gizmo === "translate")}
+          onClick={() => useWorkshop.getState().setGizmo("translate")}
+        >
           Déplacer
         </button>
-        <button type="button" className={tab(gizmo === "rotate")} onClick={() => useWorkshop.getState().setGizmo("rotate")}>
+        <button
+          type="button"
+          className={tab(gizmo === "rotate")}
+          onClick={() => useWorkshop.getState().setGizmo("rotate")}
+        >
           Tourner
         </button>
       </div>
@@ -180,7 +261,9 @@ function Selection({ id, kind, y }: { id: string; kind: Kind; y: number }) {
         <button
           type="button"
           className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-xs"
-          onClick={() => useWorkshop.getState().nudge(id, [item.position[0], BENCH_Y, item.position[2]])}
+          onClick={() =>
+            useWorkshop.getState().nudge(id, [item.position[0], BENCH_Y, item.position[2]])
+          }
         >
           Sur l’établi
         </button>
@@ -194,10 +277,18 @@ function Selection({ id, kind, y }: { id: string; kind: Kind; y: number }) {
       </div>
       <p className="font-mono text-xs text-muted">Hauteur {y.toFixed(2)} m</p>
       <div className="flex gap-2">
-        <button type="button" className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().duplicate(id)}>
+        <button
+          type="button"
+          className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm"
+          onClick={() => useWorkshop.getState().duplicate(id)}
+        >
           Dupliquer
         </button>
-        <button type="button" className="flex-1 rounded-md bg-bad/20 px-2 py-2 text-sm text-bad" onClick={() => useWorkshop.getState().remove(id)}>
+        <button
+          type="button"
+          className="flex-1 rounded-md bg-bad/20 px-2 py-2 text-sm text-bad"
+          onClick={() => useWorkshop.getState().remove(id)}
+        >
           Retirer
         </button>
       </div>
