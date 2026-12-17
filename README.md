@@ -6,12 +6,15 @@ Rien à installer. On ouvre le lien, on réagence, on marche. Le plan reste dans
 
 ## Se déplacer
 
-1. Cliquer **Visiter**.
-2. Cliquer dans la vue 3D pour incarner le personnage.
-3. **ZQSD** ou les flèches pour marcher. Sur mobile, le joystick en bas.
-4. La souris tourne le regard. **Échap** rend le curseur.
+1. **Agencer** : tourner la vue à la souris, survoler un objet pour son nom, cliquer pour le déplacer ou le tourner. Le catalogue (plans, objets, main dominante) s’ouvre avec le bouton du même nom.
+2. **Regarder** : la caméra tourne lentement autour du poste. Un clic ouvre la fiche.
+3. **Visiter** : cliquer dans la vue pour incarner le personnage. **ZQSD** ou les flèches pour marcher. Sur mobile, le joystick en bas à droite. La souris tourne le regard. **Échap** rend le curseur. Un clic au centre de la visée ouvre la fiche de l’objet.
 
-**Agencer** revient à la vue de dessus : cliquer un objet, puis le déplacer ou le tourner.
+**Détail élevé / fluide** règle l’éclairage, les ombres et l’occlusion. Le choix est mémorisé à part du plan.
+
+## Publier
+
+GitHub Pages : `npm run build:pages`. La base reste `/atelier-elec/`, la sortie `dist-pages/`. `npm run build` construit l’application serveur (aperçu local), sans base de données.
 
 ## Plans
 
@@ -19,5 +22,3 @@ Rien à installer. On ouvre le lien, on réagence, on marche. Le plan reste dans
 - **Débutant** : le minimum utile.
 - **Vide** : pièce seule.
 - **Miroir** : inverse pour un gaucher.
-
-**Détail élevé / fluide** règle l’éclairage, les ombres et l’occlusion. Le choix est mémorisé à part du plan, pour ne pas casser un agencement déjà enregistré.

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { CATALOG, presetBeginner, presetIdeal, type Hand, type Item, type Kind } from "./data";
 import { freeSpot, penalty } from "./physics";
 
-export type Mode = "arrange" | "visit";
+export type Mode = "arrange" | "visit" | "cinema";
 export type Gizmo = "translate" | "rotate";
 
 const KEY = "atelier-elec-v1";
@@ -26,6 +26,7 @@ function load(): { items: Item[]; hand: Hand } {
 type State = {
   items: Item[];
   selectedId: string | null;
+  hoveredId: string | null;
   mode: Mode;
   gizmo: Gizmo;
   hand: Hand;
@@ -33,6 +34,7 @@ type State = {
   joy: { x: number; y: number };
   catalogOpen: boolean;
   select: (id: string | null) => void;
+  setHovered: (id: string | null) => void;
   setMode: (mode: Mode) => void;
   setGizmo: (gizmo: Gizmo) => void;
   setHand: (hand: Hand) => void;
@@ -54,6 +56,7 @@ const initial = load();
 export const useWorkshop = create<State>((set) => ({
   items: initial.items,
   selectedId: null,
+  hoveredId: null,
   mode: "arrange",
   gizmo: "translate",
   hand: initial.hand,
@@ -61,7 +64,13 @@ export const useWorkshop = create<State>((set) => ({
   joy: { x: 0, y: 0 },
   catalogOpen: false,
   select: (id) => set({ selectedId: id }),
-  setMode: (mode) => set((s) => ({ mode, selectedId: mode === "visit" ? null : s.selectedId })),
+  setHovered: (id) => set((s) => (s.hoveredId === id ? s : { hoveredId: id })),
+  setMode: (mode) =>
+    set((s) => ({
+      mode,
+      hoveredId: null,
+      selectedId: mode === "visit" ? null : s.selectedId,
+    })),
   setGizmo: (gizmo) => set({ gizmo }),
   setHand: (hand) => set({ hand }),
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
