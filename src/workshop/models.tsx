@@ -128,7 +128,7 @@ function screenMaterial(kind: Kind, slot: string) {
       map,
       emissive: "#d9fff0",
       emissiveMap: map,
-      emissiveIntensity: 0.7,
+      emissiveIntensity: 1.65,
       roughness: 0.22,
       metalness: 0,
       toneMapped: true,
@@ -171,11 +171,11 @@ function Kit({ kind }: { kind: Kind }) {
   return (
     <group>
       <primitive object={object} dispose={null} />
-      {kind === "lamp" && quality === "high" ? (
+      {kind === "lamp" ? (
         <pointLight
           position={[0.2, 0.36, 0.16]}
-          intensity={1.6}
-          distance={2.4}
+          intensity={quality === "high" ? 4.5 : 2.4}
+          distance={2.6}
           decay={2}
           color="#ffe3b8"
         />

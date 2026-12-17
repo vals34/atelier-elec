@@ -3,35 +3,37 @@ import { Canvas } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { Hud } from "./hud";
+import { HERO } from "./hero";
 import { WorkshopScene } from "./scene";
 import { useQuality } from "./quality";
 import { useWorkshop } from "./store";
 
 function Loader() {
-  const { active, progress } = useProgress();
+  const active = useProgress((s) => s.active);
+  const progress = useProgress((s) => s.progress);
   const [visible, setVisible] = useState(true);
-  const sawWork = useRef(false);
+  const saw = useRef(false);
   useEffect(() => {
-    if (active || progress > 0) sawWork.current = true;
-    if (sawWork.current && !active && progress >= 100) {
-      const t = window.setTimeout(() => setVisible(false), 220);
-      return () => window.clearTimeout(t);
+    if (!visible) return;
+    if (active) {
+      saw.current = true;
+      return;
     }
-    if (active) setVisible(true);
-  }, [active, progress]);
+    const t = window.setTimeout(() => setVisible(false), saw.current ? 320 : 900);
+    return () => window.clearTimeout(t);
+  }, [active, visible]);
   if (!visible) return null;
-  const pct = Math.max(4, Math.min(100, Math.round(progress)));
+  const pct = Math.max(6, Math.min(100, Math.round(progress || 6)));
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-3">
-      <div className="w-full max-w-sm rounded-xl border border-line bg-bg/92 p-3 shadow-lg backdrop-blur-sm">
-        <p className="font-mono text-xs tracking-wide text-accent-2">ATELIER ÉLEC</p>
-        <p className="mt-1 text-sm">Chargement de l’atelier… {pct}%</p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-          <div
-            className="h-full rounded-full bg-accent transition-[width] duration-150"
-            style={{ width: `${pct}%` }}
-          />
+    <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#14110e] text-fg">
+      <div className="w-[min(24rem,calc(100%-2rem))]">
+        <p className="font-mono text-[11px] tracking-[0.22em] text-accent">ATELIER ÉLEC</p>
+        <h1 className="mt-2 text-2xl font-semibold">L’atelier s’allume</h1>
+        <p className="mt-1 text-sm text-muted">Préparation du poste, des outils et de la lumière.</p>
+        <div className="mt-5 h-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${pct}%` }} />
         </div>
+        <p className="mt-2 font-mono text-xs text-muted">{pct}%</p>
       </div>
     </div>
   );
@@ -44,18 +46,18 @@ export function WorkshopApp() {
       <Canvas
         className="absolute inset-0 touch-none"
         shadows
-        dpr={quality === "high" ? [1, 1.75] : [1, 1.15]}
-        camera={{ position: [1.6, 1.7, 1.55], fov: 46, near: 0.08, far: 48 }}
+        dpr={quality === "high" ? [1, 1.5] : [1, 1]}
+        camera={{ position: HERO.position, fov: HERO.fov, near: 0.06, far: 40 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
-          gl.setClearColor("#c9c3b6");
-          gl.toneMapping = THREE.AgXToneMapping;
-          gl.toneMappingExposure = 1.12;
+          gl.setClearColor("#221c17");
+          gl.toneMapping = THREE.NoToneMapping;
           gl.outputColorSpace = THREE.SRGBColorSpace;
-          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          gl.shadowMap.type = THREE.PCFShadowMap;
         }}
         onPointerMissed={() => {
-          if (useWorkshop.getState().mode === "arrange") useWorkshop.getState().select(null);
+          const mode = useWorkshop.getState().mode;
+          if (mode === "arrange" || mode === "cinema") useWorkshop.getState().select(null);
         }}
       >
         <WorkshopScene />

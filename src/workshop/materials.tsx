@@ -68,14 +68,16 @@ function pbr(
   },
 ) {
   const { clearcoat, clearcoatRoughness, anisotropy, ...rest } = params;
-  if (clearcoat || anisotropy) {
+  const physical: THREE.MeshPhysicalMaterialParameters = {};
+  if (clearcoat != null) physical.clearcoat = clearcoat;
+  if (clearcoatRoughness != null) physical.clearcoatRoughness = clearcoatRoughness;
+  if (anisotropy != null) physical.anisotropy = anisotropy;
+  if (clearcoat != null || anisotropy != null) {
     return new THREE.MeshPhysicalMaterial({
       map: albedo,
       normalMap: normal,
       roughnessMap: rough,
-      clearcoat,
-      clearcoatRoughness,
-      anisotropy,
+      ...physical,
       ...rest,
     });
   }
@@ -117,6 +119,7 @@ export type MatLib = {
   trim: THREE.Material;
   sky: THREE.Material;
   panel: THREE.Material;
+  ceiling: THREE.Material;
 };
 
 function build(maps: Maps): MatLib {
@@ -142,34 +145,34 @@ function build(maps: Maps): MatLib {
   colorize(maps.pegA, glb, 0.42, 0.42);
   linearize(maps.pegN, glb, 0.42, 0.42);
   colorize(maps.bread, glb);
-  colorize(maps.floorA, true, 4.2, 3.2);
-  linearize(maps.floorN, true, 4.2, 3.2);
-  linearize(maps.floorR, true, 4.2, 3.2);
-  colorize(maps.wallA, true, 3.4, 1.8);
-  linearize(maps.wallN, true, 3.4, 1.8);
-  linearize(maps.wallR, true, 3.4, 1.8);
+  colorize(maps.floorA, true, 3.2, 2.5);
+  linearize(maps.floorN, true, 3.2, 2.5);
+  linearize(maps.floorR, true, 3.2, 2.5);
+  colorize(maps.wallA, true, 2.1, 0.85);
+  linearize(maps.wallN, true, 2.1, 0.85);
+  linearize(maps.wallR, true, 2.1, 0.85);
   colorize(maps.sky, true);
 
   const wood = pbr(maps.woodA, maps.woodN, maps.woodR, {
-    roughness: 0.62,
+    roughness: 0.58,
     metalness: 0.02,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.42,
-    envMapIntensity: 0.45,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.4,
+    envMapIntensity: 0.55,
   });
   const woodDark = pbr(maps.woodDarkA, maps.woodDarkN, maps.woodDarkR, {
-    roughness: 0.68,
+    roughness: 0.66,
     metalness: 0.03,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.5,
-    envMapIntensity: 0.4,
+    clearcoat: 0.1,
+    clearcoatRoughness: 0.48,
+    envMapIntensity: 0.45,
   });
   const steel = pbr(maps.metalA, maps.metalN, maps.metalR, {
-    color: "#f2f5f7",
-    metalness: 0.94,
-    roughness: 0.38,
-    anisotropy: 0.65,
-    envMapIntensity: 1.05,
+    color: "#f4f7f8",
+    metalness: 0.92,
+    roughness: 0.4,
+    anisotropy: 0.7,
+    envMapIntensity: 1.25,
   });
   const steelDark = new THREE.MeshPhysicalMaterial({
     color: "#3c444d",
@@ -182,7 +185,7 @@ function build(maps: Maps): MatLib {
   });
   steelDark.map!.colorSpace = THREE.SRGBColorSpace;
 
-  return {
+  const lib: MatLib = {
     wood,
     woodDark,
     esd: pbr(maps.esdA, maps.esdN, maps.esdR, {
@@ -252,26 +255,30 @@ function build(maps: Maps): MatLib {
     lamp: new THREE.MeshStandardMaterial({
       color: "#fff4dc",
       emissive: "#ffd7a0",
-      emissiveIntensity: 3.2,
+      emissiveIntensity: 4.6,
       roughness: 0.35,
+      toneMapped: false,
     }),
     rgb: new THREE.MeshStandardMaterial({
       color: "#9af6ff",
       emissive: "#3ad4ff",
-      emissiveIntensity: 4,
+      emissiveIntensity: 5.2,
       roughness: 0.25,
+      toneMapped: false,
     }),
     led: new THREE.MeshStandardMaterial({
       color: "#b8ffd2",
       emissive: "#39ff88",
-      emissiveIntensity: 5,
+      emissiveIntensity: 6,
       roughness: 0.3,
+      toneMapped: false,
     }),
     ledRed: new THREE.MeshStandardMaterial({
       color: "#ffd0c8",
       emissive: "#ff3b2a",
-      emissiveIntensity: 4,
+      emissiveIntensity: 5,
       roughness: 0.3,
+      toneMapped: false,
     }),
     yellow: new THREE.MeshStandardMaterial({ color: "#e0b02a", roughness: 0.48, metalness: 0.06 }),
     copper: new THREE.MeshStandardMaterial({
@@ -293,31 +300,57 @@ function build(maps: Maps): MatLib {
       metalness: 0.02,
     }),
     floor: pbr(maps.floorA, maps.floorN, maps.floorR, {
-      roughness: 0.86,
-      metalness: 0.02,
-      envMapIntensity: 0.22,
+      color: "#fbf6ee",
+      roughness: 0.7,
+      metalness: 0.04,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.5,
+      envMapIntensity: 0.32,
     }),
     wall: pbr(maps.wallA, maps.wallN, maps.wallR, {
-      roughness: 0.92,
+      color: "#e8dfd2",
+      roughness: 0.94,
       metalness: 0,
-      envMapIntensity: 0.16,
+      envMapIntensity: 0.12,
     }),
     trim: new THREE.MeshStandardMaterial({ color: "#efe8dc", roughness: 0.55, metalness: 0.02 }),
     sky: new THREE.MeshStandardMaterial({
       map: maps.sky,
-      emissive: "#ffffff",
+      emissive: "#d5e6f2",
       emissiveMap: maps.sky,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.85,
       roughness: 1,
       metalness: 0,
     }),
     panel: new THREE.MeshStandardMaterial({
       color: "#fff8ee",
       emissive: "#fff1d4",
-      emissiveIntensity: 2.4,
+      emissiveIntensity: 1.7,
       roughness: 0.35,
     }),
+    ceiling: pbr(maps.wallA, maps.wallN, maps.wallR, {
+      color: "#8a8178",
+      roughness: 0.96,
+      metalness: 0,
+      envMapIntensity: 0.06,
+    }),
   };
+  tune(lib.wood, 0.7);
+  tune(lib.woodDark, 0.65);
+  tune(lib.floor, 0.45);
+  tune(lib.wall, 0.85);
+  tune(lib.ceiling, 0.4);
+  tune(lib.steel, 1.15);
+  tune(lib.steelDark, 0.9);
+  tune(lib.esd, 0.55);
+  tune(lib.fabric, 0.85);
+  tune(lib.rubber, 0.7);
+  return lib;
+}
+
+function tune(mat: THREE.Material, scale: number) {
+  const std = mat as THREE.MeshStandardMaterial;
+  if (std.normalScale) std.normalScale.set(scale, scale);
 }
 
 const MAP_URLS = {
