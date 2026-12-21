@@ -12,13 +12,16 @@ import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { CATALOG, entry, type Item } from "./data";
-import { HDR_URL, modelUrl } from "./assets";
+import { HDR_URL, asset, modelUrl } from "./assets";
 import { Model } from "./models";
 import { MaterialLibrary, useMatLib } from "./materials";
 import { useQuality } from "./quality";
 import { penalty, slide } from "./physics";
 import { HERO } from "./hero";
 import { useWorkshop } from "./store";
+import { CharacterAvatar } from "./character";
+import { RapierWorld } from "./rapierWorld";
+import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from "@react-three/rapier";
 
 const BG = "#221c17";
 
@@ -416,6 +419,7 @@ function Highlight({ object, active }: { object: THREE.Object3D | null; active: 
 
 function Piece({ item }: { item: Item }) {
   const [obj, setObj] = useState<THREE.Group | null>(null);
+  const lift = useRef(0);
   const selected = useWorkshop((s) => s.selectedId === item.id);
   const hovered = useWorkshop((s) => s.hoveredId === item.id);
   const gizmo = useWorkshop((s) => s.gizmo);
@@ -429,6 +433,12 @@ function Piece({ item }: { item: Item }) {
     ry: item.rotationY,
   });
   const allow = useRef(0);
+  useFrame((_, delta) => {
+    if (!obj || selected) return;
+    const target = hovered && mode !== "visit" ? 0.016 : 0;
+    lift.current = THREE.MathUtils.damp(lift.current, target, 12, delta);
+    obj.position.y = item.position[1] + lift.current;
+  });
   return (
     <>
       <group
@@ -566,8 +576,8 @@ const up = new THREE.Vector3(0, 1, 0);
 const held = new Set<string>();
 const injected = new Set<string>();
 
-const FOLLOW = 1.55;
-const EYE = 1.72;
+const FOLLOW = 2.15;
+const EYE = 1.58;
 
 const pilot = {
   x: -0.15,
@@ -577,14 +587,6 @@ const pilot = {
   phase: 0,
   moving: false,
   show: false,
-};
-
-const avatarMat = {
-  skin: new THREE.MeshStandardMaterial({ color: "#e4b48c", roughness: 0.62 }),
-  cloth: new THREE.MeshStandardMaterial({ color: "#24543c", roughness: 0.78 }),
-  denim: new THREE.MeshStandardMaterial({ color: "#2a3544", roughness: 0.84 }),
-  shoe: new THREE.MeshStandardMaterial({ color: "#16181c", roughness: 0.5 }),
-  hair: new THREE.MeshStandardMaterial({ color: "#1a120e", roughness: 0.7 }),
 };
 
 function pressed(code: string) {
@@ -602,88 +604,44 @@ function placeCamera(camera: THREE.Camera) {
     EYE + pilot.pitch * 0.35,
     pilot.z - forward.z * FOLLOW,
   );
-  lookAt.set(pilot.x + forward.x * 0.4, 1.2 - pilot.pitch * 1.15, pilot.z + forward.z * 0.4);
+  lookAt.set(pilot.x + forward.x * 0.4, 0.95 - pilot.pitch * 1.15, pilot.z + forward.z * 0.4);
   camera.lookAt(lookAt);
   camera.position.x = THREE.MathUtils.clamp(camera.position.x, -3.9, 3.9);
   camera.position.z = THREE.MathUtils.clamp(camera.position.z, -2.9, 2.95);
 }
 
 function Pilot() {
-  const root = useRef<THREE.Group>(null);
-  const hipL = useRef<THREE.Group>(null);
-  const hipR = useRef<THREE.Group>(null);
-  const armL = useRef<THREE.Group>(null);
-  const armR = useRef<THREE.Group>(null);
+  const view = useRef({ x: pilot.x, z: pilot.z, yaw: pilot.yaw, speed: 0, show: false });
   useFrame(() => {
-    const g = root.current;
-    if (!g) return;
-    g.visible = pilot.show;
-    g.position.set(pilot.x, 0, pilot.z);
-    g.rotation.y = pilot.yaw;
-    const swing = pilot.moving ? Math.sin(pilot.phase) * 0.55 : 0;
-    if (hipL.current) hipL.current.rotation.x = swing;
-    if (hipR.current) hipR.current.rotation.x = -swing;
-    if (armL.current) armL.current.rotation.x = -swing * 0.75;
-    if (armR.current) armR.current.rotation.x = swing * 0.75;
+    view.current.x = pilot.x;
+    view.current.z = pilot.z;
+    view.current.yaw = pilot.yaw;
+    view.current.speed = pilot.moving ? 1.8 : 0;
+    view.current.show = pilot.show;
   });
-  return (
-    <group ref={root} visible={false}>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, 0]}>
-        <circleGeometry args={[0.28, 20]} />
-        <meshBasicMaterial color="#1b1714" transparent opacity={0.22} />
-      </mesh>
-      <group ref={hipL} position={[-0.09, 0.86, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow material={avatarMat.denim}>
-          <capsuleGeometry args={[0.055, 0.38, 4, 8]} />
-        </mesh>
-        <mesh position={[0, -0.68, 0.03]} castShadow material={avatarMat.shoe}>
-          <boxGeometry args={[0.1, 0.06, 0.18]} />
-        </mesh>
-      </group>
-      <group ref={hipR} position={[0.09, 0.86, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow material={avatarMat.denim}>
-          <capsuleGeometry args={[0.055, 0.38, 4, 8]} />
-        </mesh>
-        <mesh position={[0, -0.68, 0.03]} castShadow material={avatarMat.shoe}>
-          <boxGeometry args={[0.1, 0.06, 0.18]} />
-        </mesh>
-      </group>
-      <mesh position={[0, 1.08, 0]} castShadow material={avatarMat.cloth}>
-        <capsuleGeometry args={[0.15, 0.26, 6, 12]} />
-      </mesh>
-      <mesh position={[0, 1.34, 0]} material={avatarMat.skin}>
-        <cylinderGeometry args={[0.045, 0.05, 0.08, 12]} />
-      </mesh>
-      <group ref={armL} position={[-0.2, 1.26, 0]}>
-        <mesh position={[0, -0.22, 0]} castShadow material={avatarMat.cloth}>
-          <capsuleGeometry args={[0.045, 0.28, 3, 8]} />
-        </mesh>
-        <mesh position={[0, -0.42, 0]} material={avatarMat.skin}>
-          <sphereGeometry args={[0.045, 10, 8]} />
-        </mesh>
-      </group>
-      <group ref={armR} position={[0.2, 1.26, 0]}>
-        <mesh position={[0, -0.22, 0]} castShadow material={avatarMat.cloth}>
-          <capsuleGeometry args={[0.045, 0.28, 3, 8]} />
-        </mesh>
-        <mesh position={[0, -0.42, 0]} material={avatarMat.skin}>
-          <sphereGeometry args={[0.045, 10, 8]} />
-        </mesh>
-      </group>
-      <mesh position={[0, 1.52, 0]} castShadow material={avatarMat.skin}>
-        <sphereGeometry args={[0.12, 16, 12]} />
-      </mesh>
-      <mesh position={[0, 1.58, -0.01]} material={avatarMat.hair}>
-        <sphereGeometry args={[0.125, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-      </mesh>
-    </group>
-  );
+  return <CharacterAvatar pilot={view.current} />;
 }
 
 export function Walker() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const speed = useRef(0);
+  const body = useRef<RapierRigidBody>(null);
+  const collider = useRef<RapierCollider>(null);
+  const { world } = useRapier();
+  const controller = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
+  useEffect(() => {
+    if (!world?.createCharacterController) return;
+    const next = world.createCharacterController(0.02);
+    next.setSlideEnabled(true);
+    next.enableAutostep(0.28, 0.12, true);
+    next.enableSnapToGround(0.25);
+    controller.current = next;
+    return () => {
+      world.removeCharacterController(next);
+      controller.current = null;
+    };
+  }, [world]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -767,18 +725,22 @@ export function Walker() {
     const items = useWorkshop.getState().items;
     const fromX = pilot.x;
     const fromZ = pilot.z;
-    const steps = 4;
-    for (let i = 0; i < steps; i++) {
-      const next = slide(
-        pilot.x,
-        pilot.z,
-        pilot.x + move.x / steps,
-        pilot.z + move.z / steps,
-        items,
-      );
-      pilot.x = next.x;
-      pilot.z = next.z;
+    const col = collider.current;
+    const ctrl = controller.current;
+    if (col && ctrl) {
+      ctrl.computeColliderMovement(col, { x: move.x, y: -0.08, z: move.z });
+      const solved = ctrl.computedMovement();
+      pilot.x += solved.x;
+      pilot.z += solved.z;
+    } else {
+      const steps = 4;
+      for (let i = 0; i < steps; i++) {
+        const next = slide(pilot.x, pilot.z, pilot.x + move.x / steps, pilot.z + move.z / steps, items);
+        pilot.x = next.x;
+        pilot.z = next.z;
+      }
     }
+    body.current?.setNextKinematicTranslation({ x: pilot.x, y: 0.86, z: pilot.z });
     const moved = Math.hypot(pilot.x - fromX, pilot.z - fromZ);
     speed.current = dt > 0 ? moved / dt : 0;
     pilot.moving = speed.current > 0.15;
@@ -786,7 +748,14 @@ export function Walker() {
     placeCamera(camera);
   });
 
-  return <Pilot />;
+  return (
+    <>
+      <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[pilot.x, 0.86, pilot.z]}>
+        <CapsuleCollider ref={collider} args={[0.62, 0.2]} />
+      </RigidBody>
+      <Pilot />
+    </>
+  );
 }
 
 function OverviewRig() {
@@ -938,6 +907,7 @@ function WarmModels() {
   const items = useWorkshop((s) => s.items);
   useEffect(() => {
     for (const item of items) useGLTF.preload(modelUrl(item.kind), false, false);
+    useGLTF.preload(asset("models/character.glb"));
     const id = window.setTimeout(() => {
       for (const entry of CATALOG) useGLTF.preload(modelUrl(entry.kind), false, false);
     }, 800);
@@ -955,6 +925,7 @@ export function WorkshopScene() {
       <WarmModels />
       <Suspense fallback={null}>
         <MaterialLibrary>
+          <RapierWorld>
           <Lighting />
           <Room />
           <Grounding />
@@ -964,6 +935,7 @@ export function WorkshopScene() {
           <CinemaRig />
           <Walker />
           <CenterInspect />
+          </RapierWorld>
           <Suspense fallback={null}>
             <Environment
               files={HDR_URL}

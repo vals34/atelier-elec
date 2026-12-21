@@ -25,7 +25,13 @@ export type Kind =
   | "powerstrip"
   | "glasses"
   | "shelf"
-  | "extinguisher";
+  | "extinguisher"
+  | "logic"
+  | "flux"
+  | "pump"
+  | "wick"
+  | "ipa"
+  | "pcb";
 
 export type Hand = "right" | "left";
 
@@ -246,6 +252,54 @@ export const CATALOG: CatalogEntry[] = [
     tip: "Le fer chauffé et l’étain sont le risque n°1 d’un petit atelier.",
     spawnY: 0,
   },
+  {
+    kind: "logic",
+    label: "Analyseur logique",
+    group: "Mesure",
+    blurb: "Boîtier USB, nappe de sondes, capture numérique.",
+    tip: "À côté du scope, sondes déjà branchées sur la carte en cours.",
+    spawnY: BENCH_Y,
+  },
+  {
+    kind: "flux",
+    label: "Seringue de flux",
+    group: "Soudure",
+    blurb: "Flux no-clean, aiguille fine.",
+    tip: "Devant la main libre, à côté de la tresse et de la pompe.",
+    spawnY: BENCH_Y,
+  },
+  {
+    kind: "pump",
+    label: "Pompe à dessouder",
+    group: "Soudure",
+    blurb: "Pompe manuelle pour traversants.",
+    tip: "Près du fer, jamais dans le tiroir pendant une reprise.",
+    spawnY: BENCH_Y,
+  },
+  {
+    kind: "wick",
+    label: "Tresse à dessouder",
+    group: "Soudure",
+    blurb: "Bobine de tresse cuivre.",
+    tip: "Avec le flux : la tresse seule étale l’étain au lieu de l’aspirer.",
+    spawnY: BENCH_Y,
+  },
+  {
+    kind: "ipa",
+    label: "Flacon d’alcool",
+    group: "Soudure",
+    blurb: "Distributeur IPA pour nettoyer le flux.",
+    tip: "Loin de la panne chaude, bouchon fermé entre deux cartes.",
+    spawnY: BENCH_Y,
+  },
+  {
+    kind: "pcb",
+    label: "Carte en réparation",
+    group: "Soudure",
+    blurb: "PCB CMS et traversants, posé sur le tapis ESD.",
+    tip: "Au centre du tapis, sous la troisième main et le microscope.",
+    spawnY: BENCH_Y,
+  },
 ];
 
 export const GROUPS = ["Tables", "Optique", "Soudure", "Mesure", "Rangement", "Informatique", "Sécurité"] as const;
@@ -271,8 +325,14 @@ export function presetIdeal(): Item[] {
     item("hotair", [0.18, BENCH_Y, -1.22], -0.2),
     item("meter", [-0.55, BENCH_Y, -1.12], 0.6),
     item("helping", [-0.82, BENCH_Y, -1.12]),
+    item("pcb", [-0.7, BENCH_Y, -1.08], 0.1),
     item("breadboard", [-0.95, BENCH_Y, -1.05], 0.2),
     item("spool", [-0.12, BENCH_Y, -1.02]),
+    item("flux", [-0.48, BENCH_Y, -1.02]),
+    item("pump", [-0.38, BENCH_Y, -1.0], 0.3),
+    item("wick", [-0.22, BENCH_Y, -0.98]),
+    item("ipa", [0.08, BENCH_Y, -1.05]),
+    item("logic", [-0.72, SHELF_Y, -1.66]),
     item("glasses", [-1.4, BENCH_Y, -1.15]),
     item("scope", [-1.05, SHELF_Y, -1.66]),
     item("psu", [-0.42, SHELF_Y, -1.66]),

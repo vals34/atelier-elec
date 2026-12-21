@@ -11,6 +11,7 @@ export function modelUrl(kind: Kind) {
 }
 
 export const HDR_URL = asset("hdri/room.hdr");
+export const CHARACTER_URL = asset("models/character.glb");
 
 export const TEXTURE_URLS = [
   "wood_albedo.webp",
