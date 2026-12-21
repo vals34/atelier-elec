@@ -12,15 +12,15 @@ const BODIES: Record<Kind, BoxDef[]> = {
   deskStraight: one(1.6, 0.75, 0.74),
   deskGaming: one(1.6, 0.78, 0.74),
   chair: one(0.52, 0.5, 1.02),
-  microscope: one(0.2, 0.28, 0.48),
-  solder: one(0.2, 0.16, 0.14),
-  hotair: one(0.18, 0.16, 0.16),
-  scope: one(0.28, 0.18, 0.2),
-  psu: one(0.24, 0.18, 0.14),
+  microscope: one(0.24, 0.5, 0.48),
+  solder: one(0.28, 0.22, 0.22),
+  hotair: one(0.24, 0.2, 0.24),
+  scope: one(0.4, 0.28, 0.22),
+  psu: one(0.3, 0.26, 0.16),
   meter: one(0.12, 0.16, 0.18),
   drawers: one(0.46, 0.38, 0.9),
-  fume: one(0.18, 0.18, 0.28),
-  lamp: one(0.14, 0.14, 0.36),
+  fume: one(0.22, 0.28, 0.4),
+  lamp: one(0.22, 0.62, 0.9),
   pegTools: one(1.05, 0.08, 0.85, 1.35),
   helping: one(0.16, 0.12, 0.16),
   breadboard: one(0.18, 0.12, 0.04),
@@ -33,7 +33,42 @@ const BODIES: Record<Kind, BoxDef[]> = {
   glasses: one(0.12, 0.08, 0.05),
   shelf: one(0.88, 0.38, 1.5),
   extinguisher: one(0.16, 0.16, 0.5),
+  logic: one(0.14, 0.12, 0.05),
+  flux: one(0.04, 0.04, 0.16),
+  pump: one(0.05, 0.05, 0.2),
+  wick: one(0.08, 0.06, 0.03),
+  ipa: one(0.07, 0.07, 0.18),
+  pcb: one(0.13, 0.09, 0.02),
 };
+
+export function bodyBoxes(kind: Kind) {
+  return BODIES[kind];
+}
+
+const DESKS = new Set<Kind>(["deskL", "deskStraight", "deskGaming"]);
+
+export function snapHeight(item: Item, others: Item[]): number {
+  const surfaces = [0];
+  for (const other of others) {
+    if (other.id === item.id || !DESKS.has(other.kind)) continue;
+    const dx = item.position[0] - other.position[0];
+    const dz = item.position[2] - other.position[2];
+    const reach = other.kind === "deskL" ? 1.15 : 0.9;
+    if (Math.hypot(dx, dz) < reach) {
+      surfaces.push(0.78, 1.2);
+    }
+  }
+  let best = surfaces[0];
+  let dist = Math.abs(item.position[1] - best);
+  for (const y of surfaces) {
+    const d = Math.abs(item.position[1] - y);
+    if (d < dist) {
+      best = y;
+      dist = d;
+    }
+  }
+  return best;
+}
 
 const WALLS: Item[] = [
   { id: "wall-n", kind: "deskStraight", position: [0, 0, -3.28], rotationY: 0 },

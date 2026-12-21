@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { CATALOG, presetBeginner, presetIdeal, type Hand, type Item, type Kind } from "./data";
-import { freeSpot, penalty } from "./physics";
+import { freeSpot, penalty, snapHeight } from "./physics";
 
 export type Mode = "arrange" | "visit" | "cinema";
 export type Gizmo = "translate" | "rotate";
@@ -76,10 +76,16 @@ export const useWorkshop = create<State>((set) => ({
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
   setJoy: (joy) => set({ joy }),
   commit: (id, position, rotationY) =>
-    set((s) => ({
-      past: [...s.past, s.items].slice(-30),
-      items: s.items.map((it) => (it.id === id ? { ...it, position, rotationY } : it)),
-    })),
+    set((s) => {
+      const current = s.items.find((it) => it.id === id);
+      const snapped: [number, number, number] = current
+        ? [position[0], snapHeight({ ...current, position }, s.items), position[2]]
+        : position;
+      return {
+        past: [...s.past, s.items].slice(-30),
+        items: s.items.map((it) => (it.id === id ? { ...it, position: snapped, rotationY } : it)),
+      };
+    }),
   nudge: (id, position) =>
     set((s) => {
       const current = s.items.find((it) => it.id === id);

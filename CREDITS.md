@@ -21,6 +21,14 @@ Restent générées par `scripts/assets/textures.py` : pegboard, ciel de la fen�
 
 HDR `public/hdri/room.hdr` : [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02), 1K, par Sergej Majboroda, [Poly Haven](https://polyhaven.com) (CC0). Il sert aux reflets, pas comme fond.
 
-## Modèles
+## Modèles tiers — CC0 1.0
 
-Les `.glb` de `public/models/` sont d’origine, à l’échelle réelle, produits par `scripts/assets/generate_models.py` (Blender headless). Aucun modèle tiers ne couvrait l’ensemble du poste (fer, scope, microscope, etc.) sans casser l’échelle ni le style. `bash scripts/assets/build.sh` les régénère — et écrase aussi les textures CC0 ci-dessus.
+| Fichier | Source | Licence |
+| --- | --- | --- |
+| `public/models/character.glb` | Casual Male, [Ultimate Animated Character Pack](https://quaternius.com) par Quaternius. Idle / Walk / Run conservés, échelle 1,72 m. | CC0 |
+| `public/models/microscope.glb` | [Industrial Microscope](https://polyhaven.com/a/industrial_microscope), Lukas Walzer, Poly Haven, textures 1K | CC0 |
+| `public/models/lamp.glb` | [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01), Kuutti Siitonen & Yann Kervran, Poly Haven, textures 1K | CC0 |
+
+Les autres `.glb` de `public/models/` sont produits à l’échelle réelle par `scripts/assets/generate_models.py` (Blender headless) : biseaux, câbles, boutons moletés, visserie, écrans nommés. `bash scripts/assets/build.sh` régénère les procéduraux puis ré-empaquette les GLB CC0 s’ils sont dans `vendor/cc0/` (non versionné).
+
+Innerscene propose des instruments CC0, mais leur bibliothèque refuse les téléchargements automatisés : ces fichiers n’ont pas été intégrés.

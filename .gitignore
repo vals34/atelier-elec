@@ -5,6 +5,7 @@ node_modules
 .project_id
 screenshots
 artifacts
+vendor/cc0
 AGENTS.md
 *.log
 .env
