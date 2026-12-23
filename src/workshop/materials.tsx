@@ -136,9 +136,9 @@ function build(maps: Maps): MatLib {
   colorize(maps.esdA, glb);
   linearize(maps.esdN, glb);
   linearize(maps.esdR, glb);
-  colorize(maps.fabricA, glb);
-  linearize(maps.fabricN, glb);
-  linearize(maps.fabricR, glb);
+  colorize(maps.fabricA, glb, 3, 3);
+  linearize(maps.fabricN, glb, 3, 3);
+  linearize(maps.fabricR, glb, 3, 3);
   colorize(maps.rubberA, glb);
   linearize(maps.rubberN, glb);
   linearize(maps.rubberR, glb);
@@ -151,7 +151,7 @@ function build(maps: Maps): MatLib {
   colorize(maps.wallA, true, 2.1, 0.85);
   linearize(maps.wallN, true, 2.1, 0.85);
   linearize(maps.wallR, true, 2.1, 0.85);
-  colorize(maps.sky, true);
+  colorize(maps.sky, false);
 
   const wood = pbr(maps.woodA, maps.woodN, maps.woodR, {
     roughness: 0.58,
@@ -248,7 +248,7 @@ function build(maps: Maps): MatLib {
       roughness: 0.05,
       metalness: 0,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.12,
       envMapIntensity: 1,
       thickness: 0.01,
     }),
@@ -307,11 +307,11 @@ function build(maps: Maps): MatLib {
       clearcoatRoughness: 0.5,
       envMapIntensity: 0.32,
     }),
-    wall: pbr(maps.wallA, maps.wallN, maps.wallR, {
-      color: "#e8dfd2",
-      roughness: 0.94,
-      metalness: 0,
-      envMapIntensity: 0.12,
+    wall: new THREE.MeshStandardMaterial({
+      color: "#eceae4",
+      normalMap: maps.wallN,
+      roughness: 0.92,
+      envMapIntensity: 0.6,
     }),
     trim: new THREE.MeshStandardMaterial({ color: "#efe8dc", roughness: 0.55, metalness: 0.02 }),
     sky: new THREE.MeshStandardMaterial({
@@ -328,22 +328,22 @@ function build(maps: Maps): MatLib {
       emissiveIntensity: 1.7,
       roughness: 0.35,
     }),
-    ceiling: pbr(maps.wallA, maps.wallN, maps.wallR, {
-      color: "#8a8178",
-      roughness: 0.96,
-      metalness: 0,
-      envMapIntensity: 0.06,
+    ceiling: new THREE.MeshStandardMaterial({
+      color: "#f1f0ec",
+      normalMap: maps.wallN,
+      roughness: 0.92,
+      envMapIntensity: 0.6,
     }),
   };
   tune(lib.wood, 0.7);
   tune(lib.woodDark, 0.65);
   tune(lib.floor, 0.45);
-  tune(lib.wall, 0.85);
-  tune(lib.ceiling, 0.4);
+  tune(lib.wall, 0.16);
+  tune(lib.ceiling, 0.1);
   tune(lib.steel, 1.15);
   tune(lib.steelDark, 0.9);
   tune(lib.esd, 0.55);
-  tune(lib.fabric, 0.85);
+  tune(lib.fabric, 0.3);
   tune(lib.rubber, 0.7);
   return lib;
 }

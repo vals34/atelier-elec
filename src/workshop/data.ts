@@ -302,7 +302,15 @@ export const CATALOG: CatalogEntry[] = [
   },
 ];
 
-export const GROUPS = ["Tables", "Optique", "Soudure", "Mesure", "Rangement", "Informatique", "Sécurité"] as const;
+export const GROUPS = [
+  "Tables",
+  "Optique",
+  "Soudure",
+  "Mesure",
+  "Rangement",
+  "Informatique",
+  "Sécurité",
+] as const;
 
 const byKind = Object.fromEntries(CATALOG.map((c) => [c.kind, c])) as Record<Kind, CatalogEntry>;
 
@@ -316,55 +324,59 @@ function item(kind: Kind, position: [number, number, number], rotationY = 0): It
 
 export function presetIdeal(): Item[] {
   return [
-    item("deskL", [-0.55, 0, -1.42]),
-    item("chair", [-0.85, 0, -0.42]),
-    item("microscope", [-1.15, BENCH_Y, -1.28], 0.15),
-    item("lamp", [-1.5, BENCH_Y, -1.62], 0.4),
-    item("solder", [-0.28, BENCH_Y, -1.16], -0.3),
-    item("fume", [-0.02, BENCH_Y, -1.42], 0.4),
-    item("hotair", [0.18, BENCH_Y, -1.22], -0.2),
-    item("meter", [-0.55, BENCH_Y, -1.12], 0.6),
-    item("helping", [-0.82, BENCH_Y, -1.12]),
-    item("pcb", [-0.7, BENCH_Y, -1.08], 0.1),
-    item("breadboard", [-0.95, BENCH_Y, -1.05], 0.2),
-    item("spool", [-0.12, BENCH_Y, -1.02]),
-    item("flux", [-0.48, BENCH_Y, -1.02]),
-    item("pump", [-0.38, BENCH_Y, -1.0], 0.3),
-    item("wick", [-0.22, BENCH_Y, -0.98]),
-    item("ipa", [0.08, BENCH_Y, -1.05]),
-    item("logic", [-0.72, SHELF_Y, -1.66]),
-    item("glasses", [-1.4, BENCH_Y, -1.15]),
-    item("scope", [-1.05, SHELF_Y, -1.66]),
-    item("psu", [-0.42, SHELF_Y, -1.66]),
-    item("powerstrip", [-1.35, BENCH_Y, -1.72]),
-    item("drawers", [-2.55, 0, -1.35], 0.15),
-    item("bins", [0.15, BENCH_Y, -0.72], 0.2),
-    item("pegTools", [-2.45, 0, -2.88]),
-    item("deskGaming", [1.85, 0, 1.15], Math.PI),
-    item("monitor", [1.85, BENCH_Y, 1.45], Math.PI),
-    item("keyboard", [1.85, BENCH_Y, 0.95], Math.PI),
-    item("pc", [2.85, 0, 1.35], -0.4),
-    item("chair", [1.85, 0, 0.15], Math.PI),
-    item("shelf", [2.55, 0, -2.15]),
-    item("extinguisher", [-3.55, 0, 1.4]),
+    // Établi contre le mur nord
+    item("deskL", [-0.55, 0, -2.74]),
+    item("chair", [-0.85, 0, -1.72]),
+    item("lamp", [-1.33, BENCH_Y, -2.66], 0.35),
+    item("microscope", [-1.08, BENCH_Y, -2.58], 0.1),
+    item("pcb", [-0.82, BENCH_Y, -2.48], 0.12),
+    item("helping", [-0.68, BENCH_Y, -2.7]),
+    item("meter", [-0.6, BENCH_Y, -2.52], -0.2),
+    item("solder", [-0.31, BENCH_Y, -2.53], -0.3),
+    item("fume", [-0.02, BENCH_Y, -2.72], -0.7),
+    item("hotair", [0.19, BENCH_Y, -2.45], -0.5),
+    item("wick", [-0.47, BENCH_Y, -2.72], 0.4),
+    item("flux", [-0.42, BENCH_Y, -2.83]),
+    item("powerstrip", [-0.95, BENCH_Y, -2.99]),
+    item("scope", [-1.02, SHELF_Y, -2.99]),
+    item("psu", [-0.55, SHELF_Y, -2.97]),
+    item("bins", [0.06, SHELF_Y, -2.97]),
+    // Retour : prototypage et consommables
+    item("spool", [-0.17, BENCH_Y, -2.15], -0.9),
+    item("pump", [0.02, BENCH_Y, -2.12], 0.5),
+    item("ipa", [0.24, BENCH_Y, -2.12], 0.4),
+    item("breadboard", [0.0, BENCH_Y, -1.72], -1.35),
+    item("glasses", [-0.02, BENCH_Y, -1.46], -1.1),
+    item("logic", [0.2, BENCH_Y, -1.6], -0.9),
+    // Rangements
+    item("pegTools", [-0.45, 0.5, -3.09]),
+    item("drawers", [-1.86, 0, -2.88]),
+    item("shelf", [2.62, 0, -2.9]),
+    // Poste informatique contre le mur est
+    item("deskGaming", [3.7, 0, -0.75], -Math.PI / 2),
+    item("monitor", [3.85, BENCH_Y, -0.75], -Math.PI / 2),
+    item("keyboard", [3.52, BENCH_Y, -0.72], -Math.PI / 2),
+    item("pc", [3.78, 0, 0.35], -Math.PI / 2),
+    item("chair", [2.85, 0, -0.75], -Math.PI / 2 - 0.25),
+    item("extinguisher", [3.95, 0, 0.95], -Math.PI / 2),
   ].map((it, i) => ({ ...it, id: `${it.kind}-${i}` }));
 }
 
 export function presetBeginner(): Item[] {
   return [
-    item("deskStraight", [0, 0, -1.35]),
-    item("chair", [0, 0, -0.25]),
-    item("solder", [0.42, BENCH_Y, -1.2], -0.2),
-    item("fume", [0.62, BENCH_Y, -1.5]),
-    item("meter", [-0.35, BENCH_Y, -1.15], 0.4),
-    item("lamp", [-0.62, BENCH_Y, -1.6], 0.5),
-    item("breadboard", [-0.05, BENCH_Y, -1.15]),
-    item("glasses", [-0.45, BENCH_Y, -1.35]),
-    item("spool", [0.2, BENCH_Y, -1.05]),
-    item("drawers", [-1.7, 0, -1.4]),
-    item("pegTools", [0.1, 0, -2.88]),
-    item("powerstrip", [-0.55, BENCH_Y, -1.68]),
-    item("extinguisher", [-3.4, 0, 0.4]),
+    item("deskStraight", [-0.45, 0, -2.72]),
+    item("chair", [-0.45, 0, -1.68]),
+    item("solder", [-0.02, BENCH_Y, -2.55], -0.2),
+    item("fume", [0.2, BENCH_Y, -2.8], -0.4),
+    item("meter", [-0.78, BENCH_Y, -2.55], 0.2),
+    item("lamp", [-1.1, BENCH_Y, -2.62], 0.5),
+    item("breadboard", [-0.45, BENCH_Y, -2.5]),
+    item("glasses", [-0.62, BENCH_Y, -2.75], 0.3),
+    item("spool", [0.24, BENCH_Y, -2.45], -0.3),
+    item("drawers", [-1.6, 0, -2.88]),
+    item("pegTools", [-0.45, 0.5, -3.09]),
+    item("powerstrip", [-0.55, BENCH_Y, -2.98]),
+    item("extinguisher", [3.95, 0, 0.95], -Math.PI / 2),
   ].map((it, i) => ({ ...it, id: `${it.kind}-b${i}` }));
 }
 
@@ -389,7 +401,10 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
   const find = (kind: Kind) => items.find((i) => i.kind === kind);
 
   if (!chair) {
-    notes.push({ ok: false, text: "Ajoutez une chaise : sans elle, la portée des bras n’a pas de centre." });
+    notes.push({
+      ok: false,
+      text: "Ajoutez une chaise : sans elle, la portée des bras n’a pas de centre.",
+    });
     return { value: 8, notes };
   }
 
@@ -402,7 +417,10 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
 
   const micro = find("microscope");
   if (!micro) {
-    notes.push({ ok: false, text: "Microscope trinoculaire absent — utile dès les composants CMS." });
+    notes.push({
+      ok: false,
+      text: "Microscope trinoculaire absent — utile dès les composants CMS.",
+    });
   } else {
     const d = dist(micro.position, hands);
     const ok = d < 0.62 && micro.position[1] > 0.6 && micro.position[1] < 1.05;
@@ -417,7 +435,10 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
 
   const solder = find("solder");
   if (!solder) {
-    notes.push({ ok: false, text: "Pas de station de soudure — c’est l’outil central d’un atelier débutant." });
+    notes.push({
+      ok: false,
+      text: "Pas de station de soudure — c’est l’outil central d’un atelier débutant.",
+    });
   } else {
     const dx = solder.position[0] - hands.x;
     const dz = solder.position[2] - hands.z;
@@ -437,12 +458,17 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
   if (!fume || !solder) {
     notes.push({ ok: false, text: "Extracteur de fumées manquant, ou trop loin du fer." });
   } else {
-    const d = Math.hypot(fume.position[0] - solder.position[0], fume.position[2] - solder.position[2]);
+    const d = Math.hypot(
+      fume.position[0] - solder.position[0],
+      fume.position[2] - solder.position[2],
+    );
     const ok = d < 0.45;
     if (ok) value += 10;
     notes.push({
       ok,
-      text: ok ? "L’extracteur est collé au poste de soudure." : "Collez la buse d’extraction à moins de 40 cm du fer.",
+      text: ok
+        ? "L’extracteur est collé au poste de soudure."
+        : "Collez la buse d’extraction à moins de 40 cm du fer.",
     });
   }
 
@@ -454,7 +480,9 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
     if (ok) value += 10;
     notes.push({
       ok,
-      text: ok ? "Multimètre à portée de main." : "Ramenez le multimètre dans la zone du bras tendu.",
+      text: ok
+        ? "Multimètre à portée de main."
+        : "Ramenez le multimètre dans la zone du bras tendu.",
     });
   }
 
@@ -468,7 +496,9 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
     if (ok) value += 10;
     notes.push({
       ok,
-      text: ok ? "La lampe éclaire la zone fine." : "Déplacez la lampe au-dessus du microscope ou du fer.",
+      text: ok
+        ? "La lampe éclaire la zone fine."
+        : "Déplacez la lampe au-dessus du microscope ou du fer.",
     });
   }
 
@@ -498,7 +528,9 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
     if (ok) value += 10;
     notes.push({
       ok,
-      text: ok ? "Les tiroirs sont sur le côté, accessibles." : "Placez les tiroirs sur le côté, entre 40 cm et 1,2 m.",
+      text: ok
+        ? "Les tiroirs sont sur le côté, accessibles."
+        : "Placez les tiroirs sur le côté, entre 40 cm et 1,2 m.",
     });
   }
 
@@ -510,9 +542,15 @@ export function layoutScore(items: Item[], hand: Hand): { value: number; notes: 
     });
   } else if (!solder) {
     value += 5;
-    notes.push({ ok: true, text: "Le bureau gaming est là. Ajoutez le fer pour juger l’écart des zones." });
+    notes.push({
+      ok: true,
+      text: "Le bureau gaming est là. Ajoutez le fer pour juger l’écart des zones.",
+    });
   } else {
-    const d = Math.hypot(gaming.position[0] - solder.position[0], gaming.position[2] - solder.position[2]);
+    const d = Math.hypot(
+      gaming.position[0] - solder.position[0],
+      gaming.position[2] - solder.position[2],
+    );
     const ok = d > 1.35;
     if (ok) value += 10;
     notes.push({

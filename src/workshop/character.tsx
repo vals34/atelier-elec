@@ -47,7 +47,7 @@ export function CharacterAvatar({ pilot }: { pilot: PilotView }) {
     if (!g) return;
     g.visible = pilot.show;
     g.position.set(pilot.x, 0, pilot.z);
-    g.rotation.y = pilot.yaw;
+    g.rotation.y = pilot.yaw + Math.PI;
     const target = THREE.MathUtils.clamp(pilot.speed / 1.6, 0, 1);
     blend.current = THREE.MathUtils.damp(blend.current, target, 8, delta);
     const walk = actions.Walk;
@@ -71,5 +71,3 @@ export function CharacterAvatar({ pilot }: { pilot: PilotView }) {
     </group>
   );
 }
-
-useGLTF.preload(CHARACTER_URL);

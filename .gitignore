@@ -13,3 +13,4 @@ AGENTS.md
 dist
 dist-pages
 .DS_Store
+__pycache__

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -8,28 +8,41 @@ import {
   TransformControls,
   useGLTF,
 } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import {
+  Bloom,
+  EffectComposer,
+  N8AO,
+  SMAA,
+  ToneMapping,
+  Vignette,
+} from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { CATALOG, entry, type Item } from "./data";
-import { HDR_URL, asset, modelUrl } from "./assets";
-import { Model } from "./models";
-import { MaterialLibrary, useMatLib } from "./materials";
+import { HDR_URL, modelUrl } from "./assets";
+import { Model, Prop } from "./models";
+import { BENCH_Y, MaterialLibrary, useMatLib } from "./materials";
 import { useQuality } from "./quality";
 import { penalty, slide } from "./physics";
 import { HERO } from "./hero";
 import { useWorkshop } from "./store";
 import { CharacterAvatar } from "./character";
 import { RapierWorld } from "./rapierWorld";
-import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from "@react-three/rapier";
+import {
+  CapsuleCollider,
+  RigidBody,
+  useRapier,
+  type RapierCollider,
+  type RapierRigidBody,
+} from "@react-three/rapier";
 
-const BG = "#221c17";
+const BG = "#d9dcdd";
 
 function ColorGrade() {
   const gl = useThree((s) => s.gl);
   const quality = useQuality((s) => s.quality);
   useEffect(() => {
-    // Le compositeur applique AgX. Le renderer reste linéaire pour ne pas l’appliquer deux fois.
+    // Le compositeur applique le rendu neutre. Le renderer reste linéaire pour ne pas l’appliquer deux fois.
     gl.toneMapping = THREE.NoToneMapping;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.type = THREE.PCFShadowMap;
@@ -47,45 +60,63 @@ function BenchKey() {
   }, []);
   return (
     <>
-      <object3D ref={target} position={[-0.65, 0.7, -1.15]} />
+      <object3D ref={target} position={[-0.7, 0.7, -2.5]} />
       <spotLight
         ref={light}
-        position={[-1.55, 2.45, -0.2]}
-        angle={0.58}
+        position={[-0.5, 2.7, -1.5]}
+        angle={0.78}
         penumbra={0.86}
-        intensity={40}
+        intensity={16}
         distance={6.2}
         decay={2}
-        color="#ffd2a4"
+        color="#fff0dc"
       />
     </>
   );
 }
 
 function Lighting() {
-  const quality = useQuality((s) => s.quality);
-  const map = quality === "high" ? 1024 : 512;
+  const high = useQuality((s) => s.quality) === "high";
   return (
     <>
-      <hemisphereLight args={["#d5e2ee", "#5a4030", 0.24]} />
+      <hemisphereLight args={["#f4f7fa", "#a08f7a", high ? 0.75 : 1.05]} />
+      {/* Plafonniers : ombres douces vers le mur nord. */}
       <directionalLight
-        position={[-4.6, 3.8, -0.15]}
-        intensity={2.05}
-        color="#fff1df"
+        position={[0, 6, 2.1]}
+        intensity={1.35}
+        color="#fff6ea"
         castShadow
-        shadow-mapSize-width={map}
-        shadow-mapSize-height={map}
-        shadow-camera-near={0.4}
-        shadow-camera-far={14}
+        shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
+        shadow-camera-near={2}
+        shadow-camera-far={11}
         shadow-camera-left={-4.4}
         shadow-camera-right={4.4}
-        shadow-camera-top={4.2}
-        shadow-camera-bottom={-4.2}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
-        shadow-radius={3}
+        shadow-camera-top={3.6}
+        shadow-camera-bottom={-3.6}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.02}
+        shadow-radius={5}
       />
-      <directionalLight position={[3.6, 2.1, 2.4]} intensity={0.38} color="#9eb4c8" />
+      {/* Soleil par la fenêtre ouest. */}
+      {high ? (
+        <directionalLight
+          position={[-7, 4.9, -1.6]}
+          intensity={3.4}
+          color="#ffe9c9"
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-near={0.5}
+          shadow-camera-far={15}
+          shadow-camera-left={-4.6}
+          shadow-camera-right={4.6}
+          shadow-camera-top={4.2}
+          shadow-camera-bottom={-4.2}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.03}
+          shadow-radius={2}
+        />
+      ) : null}
+      <directionalLight position={[3.6, 2.4, 3.4]} intensity={0.5} color="#e8eef4" />
       <BenchKey />
     </>
   );
@@ -96,8 +127,9 @@ function Finish() {
   if (quality !== "high") {
     return (
       <EffectComposer multisampling={0}>
-        <Vignette eskil={false} offset={0.3} darkness={0.5} />
-        <ToneMapping mode={ToneMappingMode.AGX} />
+        <Vignette eskil={false} offset={0.3} darkness={0.28} />
+        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+        <SMAA />
       </EffectComposer>
     );
   }
@@ -112,184 +144,53 @@ function Finish() {
         color="#1a120c"
       />
       <Bloom luminanceThreshold={1.05} luminanceSmoothing={0.28} mipmapBlur intensity={0.38} />
-      <Vignette eskil={false} offset={0.24} darkness={0.62} />
-      <ToneMapping mode={ToneMappingMode.AGX} />
+      <Vignette eskil={false} offset={0.24} darkness={0.32} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <SMAA />
     </EffectComposer>
   );
 }
 
-function Outlet({ position }: { position: [number, number, number] }) {
-  const lib = useMatLib();
-  return (
-    <group position={position}>
-      <mesh castShadow>
-        <boxGeometry args={[0.086, 0.086, 0.016]} />
-        <primitive object={lib.white} attach="material" dispose={null} />
-      </mesh>
-      <mesh position={[0, 0.014, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.01, 0.01, 0.008, 12]} />
-        <primitive object={lib.black} attach="material" dispose={null} />
-      </mesh>
-      <mesh position={[0, -0.016, 0.01]}>
-        <boxGeometry args={[0.022, 0.008, 0.008]} />
-        <primitive object={lib.black} attach="material" dispose={null} />
-      </mesh>
-    </group>
-  );
-}
+// [centre y, centre z, hauteur, profondeur]
+const WEST_WALL: [number, number, number, number][] = [
+  [0.455, -0.15, 0.91, 1.7],
+  [2.445, -0.15, 0.71, 1.7],
+  [1.4, -2.1, 2.8, 2.2],
+  [1.4, 1.95, 2.8, 2.5],
+];
 
 function Room() {
   const lib = useMatLib();
   const mode = useWorkshop((s) => s.mode);
-  const poster = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 680;
-    const g = canvas.getContext("2d");
-    if (g) {
-      g.fillStyle = "#f3eee4";
-      g.fillRect(0, 0, 512, 680);
-      g.fillStyle = "#1c3a32";
-      g.font = "bold 40px sans-serif";
-      g.fillText("Poste de soudure", 36, 72);
-      g.font = "26px sans-serif";
-      g.fillStyle = "#3d342c";
-      [
-        "Fer 330–360 °C",
-        "Air chaud 280 °C",
-        "Flux no-clean",
-        "Loupe avant les CMS",
-        "Extincteur près de la porte",
-      ].forEach((line, i) => g.fillText(line, 36, 150 + i * 52));
-      g.strokeStyle = "#8a5a2a";
-      g.lineWidth = 3;
-      g.strokeRect(48, 430, 150, 90);
-      g.beginPath();
-      g.moveTo(198, 475);
-      g.lineTo(280, 430);
-      g.lineTo(280, 520);
-      g.stroke();
-      g.fillStyle = "#b4332c";
-      g.beginPath();
-      g.arc(320, 520, 16, 0, Math.PI * 2);
-      g.fill();
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 });
-  }, []);
   const mat = (m: THREE.Material) => <primitive object={m} attach="material" dispose={null} />;
+  const clear = () => useWorkshop.getState().select(null);
   return (
     <group>
-      <mesh
-        rotation-x={-Math.PI / 2}
-        receiveShadow
-        onClick={() => useWorkshop.getState().select(null)}
-      >
+      <mesh rotation-x={-Math.PI / 2} receiveShadow onClick={clear}>
         <planeGeometry args={[8.4, 6.4]} />
         {mat(lib.floor)}
       </mesh>
-      <mesh
-        position={[0, 1.4, -3.2]}
-        receiveShadow
-        onClick={() => useWorkshop.getState().select(null)}
-      >
+      <mesh position={[0, 1.4, -3.2]} receiveShadow onClick={clear}>
         <boxGeometry args={[8.4, 2.8, 0.12]} />
         {mat(lib.wall)}
       </mesh>
-      <mesh
-        position={[-4.2, 1.4, 0]}
-        receiveShadow
-        onClick={() => useWorkshop.getState().select(null)}
-      >
+      <mesh position={[4.2, 1.4, 0]} receiveShadow onClick={clear}>
         <boxGeometry args={[0.12, 2.8, 6.4]} />
         {mat(lib.wall)}
       </mesh>
-      <mesh
-        position={[4.2, 1.4, 0]}
-        receiveShadow
-        onClick={() => useWorkshop.getState().select(null)}
-      >
-        <boxGeometry args={[0.12, 2.8, 6.4]} />
-        {mat(lib.wall)}
-      </mesh>
-
-      <mesh position={[0, 0.045, -3.125]}>
-        <boxGeometry args={[8.15, 0.09, 0.018]} />
-        {mat(lib.trim)}
-      </mesh>
-      <mesh position={[-4.125, 0.045, 0]}>
-        <boxGeometry args={[0.018, 0.09, 6.15]} />
-        {mat(lib.trim)}
-      </mesh>
-      <mesh position={[4.125, 0.045, 0]}>
-        <boxGeometry args={[0.018, 0.09, 6.15]} />
-        {mat(lib.trim)}
-      </mesh>
-
-      <group position={[-4.11, 1.42, -0.15]}>
-        <mesh rotation={[0, Math.PI / 2, 0]} position={[-0.012, 0, 0]}>
-          <planeGeometry args={[1.36, 1.08]} />
-          {mat(lib.sky)}
+      {/* Mur ouest percé pour la fenêtre (centre z = -0,15, y = 1,5). */}
+      {WEST_WALL.map(([y, z, h, d]) => (
+        <mesh key={`${y}:${z}`} position={[-4.2, y, z]} castShadow receiveShadow onClick={clear}>
+          <boxGeometry args={[0.12, h, d]} />
+          {mat(lib.wall)}
         </mesh>
-        <mesh rotation={[0, Math.PI / 2, 0]} position={[0.012, 0, 0]}>
-          <planeGeometry args={[1.26, 0.98]} />
-          {mat(lib.glass)}
-        </mesh>
-        <mesh position={[0.02, 0.56, 0]}>
-          <boxGeometry args={[0.045, 0.05, 1.46]} />
-          {mat(lib.steel)}
-        </mesh>
-        <mesh position={[0.02, -0.56, 0]}>
-          <boxGeometry args={[0.045, 0.05, 1.46]} />
-          {mat(lib.steel)}
-        </mesh>
-        <mesh position={[0.02, 0, 0.7]}>
-          <boxGeometry args={[0.045, 1.12, 0.05]} />
-          {mat(lib.steel)}
-        </mesh>
-        <mesh position={[0.02, 0, -0.7]}>
-          <boxGeometry args={[0.045, 1.12, 0.05]} />
-          {mat(lib.steel)}
-        </mesh>
-        <mesh position={[0.045, -0.62, 0]}>
-          <boxGeometry args={[0.09, 0.028, 1.58]} />
-          {mat(lib.woodDark)}
-        </mesh>
-      </group>
-      <mesh position={[-4.08, 0.32, -0.15]}>
-        <boxGeometry args={[0.04, 0.42, 1.15]} />
-        {mat(lib.white)}
-      </mesh>
-
-      <mesh position={[0, 1.12, -3.11]}>
-        <boxGeometry args={[5.6, 0.028, 0.02]} />
-        {mat(lib.white)}
-      </mesh>
-      <mesh position={[-1.5, 0.7, -3.11]}>
-        <boxGeometry args={[0.02, 0.8, 0.016]} />
-        {mat(lib.black)}
-      </mesh>
-      <Outlet position={[-1.7, 1.05, -3.12]} />
-      <Outlet position={[-0.35, 1.05, -3.12]} />
-      <Outlet position={[1.35, 1.05, -3.12]} />
-      <Outlet position={[3.15, 0.35, -3.12]} />
-
-      <group position={[4.1, 1.55, -0.55]}>
-        <mesh>
-          <boxGeometry args={[0.02, 0.78, 0.6]} />
-          {mat(lib.woodDark)}
-        </mesh>
-        <mesh position={[-0.012, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <planeGeometry args={[0.52, 0.7]} />
-          <primitive object={poster} attach="material" dispose={null} />
-        </mesh>
-      </group>
-      <mesh position={[4.11, 1.45, 1.7]}>
-        <boxGeometry args={[0.04, 0.46, 0.32]} />
-        {mat(lib.steelDark)}
-      </mesh>
-
+      ))}
+      <Suspense fallback={null}>
+        <Prop name="decor" />
+        <Prop name="railLight" position={[-0.45, 2.24, -2.3]} />
+        <Prop name="plant" position={[-3.68, 0.33, -2.68]} rotation={[0, 0.6, 0]} scale={1.35} />
+        <Prop name="plantSmall" position={[3.86, BENCH_Y, -1.38]} scale={1.1} />
+      </Suspense>
       {mode === "visit" ? <SouthWall /> : null}
       <Ceiling />
     </group>
@@ -298,32 +199,15 @@ function Room() {
 
 function SouthWall() {
   const lib = useMatLib();
-  const mat = (m: THREE.Material) => <primitive object={m} attach="material" dispose={null} />;
   return (
     <group>
-      <mesh position={[-2.3, 1.4, 3.16]} receiveShadow>
-        <boxGeometry args={[3.7, 2.8, 0.08]} />
-        {mat(lib.wall)}
+      <mesh position={[0, 1.4, 3.2]} receiveShadow>
+        <boxGeometry args={[8.4, 2.8, 0.12]} />
+        <primitive object={lib.wall} attach="material" dispose={null} />
       </mesh>
-      <mesh position={[2.3, 1.4, 3.16]} receiveShadow>
-        <boxGeometry args={[3.7, 2.8, 0.08]} />
-        {mat(lib.wall)}
-      </mesh>
-      <mesh position={[0, 2.45, 3.16]}>
-        <boxGeometry args={[0.95, 0.7, 0.08]} />
-        {mat(lib.wall)}
-      </mesh>
-      <mesh position={[0, 1.02, 3.12]} rotation={[0, -0.2, 0]} castShadow>
-        <boxGeometry args={[0.82, 2.02, 0.04]} />
-        {mat(lib.woodDark)}
-      </mesh>
-      <mesh position={[0.28, 0.95, 3.1]}>
-        <boxGeometry args={[0.02, 0.12, 0.03]} />
-        {mat(lib.steel)}
-      </mesh>
-      <mesh position={[0, 0.045, 3.12]}>
+      <mesh position={[0, 0.045, 3.13]}>
         <boxGeometry args={[8.15, 0.09, 0.018]} />
-        {mat(lib.trim)}
+        <primitive object={lib.trim} attach="material" dispose={null} />
       </mesh>
     </group>
   );
@@ -363,7 +247,8 @@ function Reach() {
   const items = useWorkshop((s) => s.items);
   const mode = useWorkshop((s) => s.mode);
   const chair = items.find((i) => i.kind === "chair");
-  if (!chair || mode !== "arrange") return null;
+  const held = useWorkshop((s) => s.selectedId);
+  if (!chair || mode !== "arrange" || !held) return null;
   const x = chair.position[0] - Math.sin(chair.rotationY) * 0.4;
   const z = chair.position[2] - Math.cos(chair.rotationY) * 0.4;
   return (
@@ -476,11 +361,7 @@ function Piece({ item }: { item: Item }) {
         <Model kind={item.kind} />
         <Highlight object={obj} active={hovered || selected} />
         {(hovered || selected) && (
-          <mesh
-            userData={{ marker: true }}
-            rotation-x={-Math.PI / 2}
-            position={[0, 0.012, 0]}
-          >
+          <mesh userData={{ marker: true }} rotation-x={-Math.PI / 2} position={[0, 0.012, 0]}>
             <ringGeometry args={[0.16, 0.2, 40]} />
             <meshBasicMaterial
               color={selected ? "#e7c27a" : "#f4efe6"}
@@ -491,7 +372,13 @@ function Piece({ item }: { item: Item }) {
           </mesh>
         )}
         {hovered && !selected && mode !== "visit" && (
-          <Html position={[0, 0.46, 0]} center distanceFactor={7} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+          <Html
+            position={[0, 0.46, 0]}
+            center
+            distanceFactor={7}
+            zIndexRange={[20, 0]}
+            style={{ pointerEvents: "none" }}
+          >
             <div className="whitespace-nowrap rounded-md border border-line bg-bg/92 px-2 py-1 text-xs text-fg shadow-lg">
               {info.label}
             </div>
@@ -577,16 +464,17 @@ const held = new Set<string>();
 const injected = new Set<string>();
 
 const FOLLOW = 2.15;
-const EYE = 1.58;
+const EYE = 1.6;
+const VISIT_FOV = 62;
+const START = { x: 0.35, z: 0.55, yaw: 0.3, pitch: -0.14 };
 
 const pilot = {
-  x: -0.15,
-  z: 0.75,
-  yaw: 0.2,
-  pitch: 0.16,
+  ...START,
   phase: 0,
   moving: false,
   show: false,
+  // Vue extérieure avec le personnage, touche V.
+  third: false,
 };
 
 function pressed(code: string) {
@@ -597,29 +485,46 @@ function aimFromYaw(yaw: number, target: THREE.Vector3) {
   target.set(-Math.sin(yaw), 0, -Math.cos(yaw));
 }
 
+function setFov(camera: THREE.Camera, fov: number) {
+  const persp = camera as THREE.PerspectiveCamera;
+  if (!persp.isPerspectiveCamera || persp.fov === fov) return;
+  persp.fov = fov;
+  persp.updateProjectionMatrix();
+}
+
 function placeCamera(camera: THREE.Camera) {
   aimFromYaw(pilot.yaw, forward);
-  camera.position.set(
-    pilot.x - forward.x * FOLLOW,
-    EYE + pilot.pitch * 0.35,
-    pilot.z - forward.z * FOLLOW,
-  );
-  lookAt.set(pilot.x + forward.x * 0.4, 0.95 - pilot.pitch * 1.15, pilot.z + forward.z * 0.4);
-  camera.lookAt(lookAt);
+  const back = pilot.third ? FOLLOW : 0;
+  camera.position.set(pilot.x - forward.x * back, EYE, pilot.z - forward.z * back);
   camera.position.x = THREE.MathUtils.clamp(camera.position.x, -3.9, 3.9);
   camera.position.z = THREE.MathUtils.clamp(camera.position.z, -2.9, 2.95);
+  lookAt.copy(camera.position).addScaledVector(forward, Math.cos(pilot.pitch));
+  lookAt.y += Math.sin(pilot.pitch);
+  camera.lookAt(lookAt);
+  setFov(camera, VISIT_FOV);
+}
+
+function look(dx: number, dy: number) {
+  pilot.yaw -= dx;
+  pilot.pitch = THREE.MathUtils.clamp(pilot.pitch - dy, -1.2, 1.1);
 }
 
 function Pilot() {
+  const [shown, setShown] = useState(false);
   const view = useRef({ x: pilot.x, z: pilot.z, yaw: pilot.yaw, speed: 0, show: false });
   useFrame(() => {
     view.current.x = pilot.x;
     view.current.z = pilot.z;
     view.current.yaw = pilot.yaw;
     view.current.speed = pilot.moving ? 1.8 : 0;
-    view.current.show = pilot.show;
+    view.current.show = pilot.show && pilot.third;
+    if (view.current.show && !shown) setShown(true);
   });
-  return <CharacterAvatar pilot={view.current} />;
+  return shown ? (
+    <Suspense fallback={null}>
+      <CharacterAvatar pilot={view.current} />
+    </Suspense>
+  ) : null;
 }
 
 export function Walker() {
@@ -647,6 +552,7 @@ export function Walker() {
     const down = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "KeyV" && useWorkshop.getState().mode === "visit") pilot.third = !pilot.third;
       held.add(e.code);
     };
     const upKey = (e: KeyboardEvent) => held.delete(e.code);
@@ -655,11 +561,23 @@ export function Walker() {
     const onMove = (e: MouseEvent) => {
       if (document.pointerLockElement !== el) return;
       if (useWorkshop.getState().mode !== "visit") return;
-      pilot.yaw -= e.movementX * 0.0022;
-      pilot.pitch = THREE.MathUtils.clamp(pilot.pitch - e.movementY * 0.0018, -0.35, 0.5);
+      look(e.movementX * 0.0022, e.movementY * 0.0018);
+    };
+    // Au doigt : glisser sur la scène oriente le regard.
+    let touch: { id: number; x: number; y: number } | null = null;
+    const touchDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && !touch) touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    };
+    const touchMove = (e: PointerEvent) => {
+      if (touch?.id !== e.pointerId) return;
+      if (useWorkshop.getState().mode === "visit") look((touch.x - e.clientX) * 0.005, (touch.y - e.clientY) * 0.004);
+      touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    };
+    const touchUp = (e: PointerEvent) => {
+      if (touch?.id === e.pointerId) touch = null;
     };
     const onClick = () => {
-      if (useWorkshop.getState().mode === "visit" && document.pointerLockElement !== el) {
+      if (useWorkshop.getState().mode === "visit" && document.pointerLockElement !== el && !matchMedia("(pointer: coarse)").matches) {
         void el.requestPointerLock();
       }
     };
@@ -668,6 +586,10 @@ export function Walker() {
     window.addEventListener("blur", blur);
     window.addEventListener("mousemove", onMove);
     el.addEventListener("click", onClick);
+    el.addEventListener("pointerdown", touchDown);
+    window.addEventListener("pointermove", touchMove);
+    window.addEventListener("pointerup", touchUp);
+    window.addEventListener("pointercancel", touchUp);
     const probe = {
       getYaw: () => camera.rotation.y,
       getSpeed: () => speed.current,
@@ -692,6 +614,10 @@ export function Walker() {
       window.removeEventListener("blur", blur);
       window.removeEventListener("mousemove", onMove);
       el.removeEventListener("click", onClick);
+      el.removeEventListener("pointerdown", touchDown);
+      window.removeEventListener("pointermove", touchMove);
+      window.removeEventListener("pointerup", touchUp);
+      window.removeEventListener("pointercancel", touchUp);
       if (window.__controlsTest === probe) delete window.__controlsTest;
     };
   }, [camera, gl]);
@@ -735,7 +661,13 @@ export function Walker() {
     } else {
       const steps = 4;
       for (let i = 0; i < steps; i++) {
-        const next = slide(pilot.x, pilot.z, pilot.x + move.x / steps, pilot.z + move.z / steps, items);
+        const next = slide(
+          pilot.x,
+          pilot.z,
+          pilot.x + move.x / steps,
+          pilot.z + move.z / steps,
+          items,
+        );
         pilot.x = next.x;
         pilot.z = next.z;
       }
@@ -750,7 +682,12 @@ export function Walker() {
 
   return (
     <>
-      <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[pilot.x, 0.86, pilot.z]}>
+      <RigidBody
+        ref={body}
+        type="kinematicPosition"
+        colliders={false}
+        position={[pilot.x, 0.86, pilot.z]}
+      >
         <CapsuleCollider ref={collider} args={[0.62, 0.2]} />
       </RigidBody>
       <Pilot />
@@ -765,6 +702,7 @@ function OverviewRig() {
   const [rig, setRig] = useState(true);
   useLayoutEffect(() => {
     if (prev.current === mode) return;
+    if (mode !== "visit") setFov(camera, HERO.fov);
     if (mode === "arrange") {
       document.exitPointerLock?.();
       camera.position.set(HERO.position[0], HERO.position[1], HERO.position[2]);
@@ -772,10 +710,7 @@ function OverviewRig() {
       setRig(true);
     } else {
       if (mode === "visit") {
-        pilot.x = -0.15;
-        pilot.z = 0.75;
-        pilot.yaw = 0.2;
-        pilot.pitch = 0.16;
+        Object.assign(pilot, START);
       } else {
         document.exitPointerLock?.();
       }
@@ -799,7 +734,7 @@ function OverviewRig() {
   ) : null;
 }
 
-const cinemaLook = new THREE.Vector3(-0.5, 0.8, -1.12);
+const cinemaLook = new THREE.Vector3(-0.5, 0.95, -2.45);
 const cinemaDest = new THREE.Vector3();
 
 function CinemaRig() {
@@ -823,7 +758,11 @@ function CinemaRig() {
     }
     angle.current += dt * (reduce.current ? 0.04 : 0.16);
     const a = angle.current;
-    cinemaDest.set(-0.15 + Math.sin(a) * 2.75, 1.28 + Math.sin(a * 2) * 0.05, 0.2 + Math.cos(a) * 1.65);
+    cinemaDest.set(
+      -0.3 + Math.sin(a) * 2.2,
+      1.45 + Math.sin(a * 2) * 0.06,
+      -0.55 + Math.cos(a) * 1.35,
+    );
     camera.position.lerp(cinemaDest, 1 - Math.exp(-dt * 2.4));
     camera.lookAt(cinemaLook);
   });
@@ -906,10 +845,9 @@ function CenterInspect() {
 function WarmModels() {
   const items = useWorkshop((s) => s.items);
   useEffect(() => {
-    for (const item of items) useGLTF.preload(modelUrl(item.kind), false, false);
-    useGLTF.preload(asset("models/character.glb"));
+    for (const item of items) useGLTF.preload(modelUrl(item.kind), false, true);
     const id = window.setTimeout(() => {
-      for (const entry of CATALOG) useGLTF.preload(modelUrl(entry.kind), false, false);
+      for (const entry of CATALOG) useGLTF.preload(modelUrl(entry.kind), false, true);
     }, 800);
     return () => window.clearTimeout(id);
   }, [items]);
@@ -926,20 +864,20 @@ export function WorkshopScene() {
       <Suspense fallback={null}>
         <MaterialLibrary>
           <RapierWorld>
-          <Lighting />
-          <Room />
-          <Grounding />
-          <Reach />
-          <Pieces />
-          <OverviewRig />
-          <CinemaRig />
-          <Walker />
-          <CenterInspect />
+            <Lighting />
+            <Room />
+            <Grounding />
+            <Reach />
+            <Pieces />
+            <OverviewRig />
+            <CinemaRig />
+            <Walker />
+            <CenterInspect />
           </RapierWorld>
           <Suspense fallback={null}>
             <Environment
               files={HDR_URL}
-              environmentIntensity={0.28}
+              environmentIntensity={0.7}
               environmentRotation={[0, 0.85, 0]}
             />
           </Suspense>

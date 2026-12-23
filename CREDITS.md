@@ -28,7 +28,9 @@ HDR `public/hdri/room.hdr` : [Brown Photostudio 02](https://polyhaven.com/a/brow
 | `public/models/character.glb` | Casual Male, [Ultimate Animated Character Pack](https://quaternius.com) par Quaternius. Idle / Walk / Run conservés, échelle 1,72 m. | CC0 |
 | `public/models/microscope.glb` | [Industrial Microscope](https://polyhaven.com/a/industrial_microscope), Lukas Walzer, Poly Haven, textures 1K | CC0 |
 | `public/models/lamp.glb` | [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01), Kuutti Siitonen & Yann Kervran, Poly Haven, textures 1K | CC0 |
+| `public/models/plant.glb` | [Pachira Aquatica 01](https://polyhaven.com/a/pachira_aquatica_01), Poly Haven, maillage allégé | CC0 |
+| `public/models/plantSmall.glb` | [Potted Plant 04](https://polyhaven.com/a/potted_plant_04), Poly Haven | CC0 |
 
-Les autres `.glb` de `public/models/` sont produits à l’échelle réelle par `scripts/assets/generate_models.py` (Blender headless) : biseaux, câbles, boutons moletés, visserie, écrans nommés. `bash scripts/assets/build.sh` régénère les procéduraux puis ré-empaquette les GLB CC0 s’ils sont dans `vendor/cc0/` (non versionné).
+Les autres `.glb` de `public/models/` sont modélisés à l’échelle réelle par `scripts/assets/pro/` (Blender sans interface) : façades sérigraphiées, biseaux, visserie, câbles et occlusion ambiante cuite. La marque « VALTEK » est fictive. `bash scripts/assets/build.sh [modèle ...]` les régénère et les compresse.
 
 Innerscene propose des instruments CC0, mais leur bibliothèque refuse les téléchargements automatisés : ces fichiers n’ont pas été intégrés.

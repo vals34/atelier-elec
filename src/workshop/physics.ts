@@ -2,7 +2,9 @@ import type { Item, Kind } from "./data";
 
 type BoxDef = { w: number; d: number; h: number; ox: number; oy: number; oz: number };
 
-const one = (w: number, d: number, h: number, oy = h / 2): BoxDef[] => [{ w, d, h, ox: 0, oy, oz: 0 }];
+const one = (w: number, d: number, h: number, oy = h / 2): BoxDef[] => [
+  { w, d, h, ox: 0, oy, oz: 0 },
+];
 
 const BODIES: Record<Kind, BoxDef[]> = {
   deskL: [
@@ -11,7 +13,7 @@ const BODIES: Record<Kind, BoxDef[]> = {
   ],
   deskStraight: one(1.6, 0.75, 0.74),
   deskGaming: one(1.6, 0.78, 0.74),
-  chair: one(0.52, 0.5, 1.02),
+  chair: one(0.6, 0.58, 1.04),
   microscope: one(0.24, 0.5, 0.48),
   solder: one(0.28, 0.22, 0.22),
   hotair: one(0.24, 0.2, 0.24),
@@ -19,14 +21,14 @@ const BODIES: Record<Kind, BoxDef[]> = {
   psu: one(0.3, 0.26, 0.16),
   meter: one(0.12, 0.16, 0.18),
   drawers: one(0.46, 0.38, 0.9),
-  fume: one(0.22, 0.28, 0.4),
-  lamp: one(0.22, 0.62, 0.9),
-  pegTools: one(1.05, 0.08, 0.85, 1.35),
+  fume: one(0.24, 0.18, 0.35),
+  lamp: one(0.2, 0.2, 0.9),
+  pegTools: one(1.05, 0.05, 0.85, 1.35),
   helping: one(0.16, 0.12, 0.16),
   breadboard: one(0.18, 0.12, 0.04),
-  monitor: one(0.52, 0.12, 0.34),
+  monitor: one(0.54, 0.2, 0.46),
   pc: one(0.22, 0.46, 0.48),
-  keyboard: one(0.44, 0.16, 0.04),
+  keyboard: one(0.6, 0.18, 0.05),
   bins: one(0.36, 0.16, 0.16),
   spool: one(0.08, 0.06, 0.06),
   powerstrip: one(0.34, 0.08, 0.05),
@@ -131,7 +133,7 @@ function insideRoom(o: OBB) {
     for (const sz of [-1, 1]) {
       const x = o.cx + sx * o.hw * cos + sz * o.hd * sin;
       const z = o.cz - sx * o.hw * sin + sz * o.hd * cos;
-      if (Math.abs(x) > 4.05 || Math.abs(z) > 3.05) return false;
+      if (Math.abs(x) > 4.13 || Math.abs(z) > 3.13) return false;
     }
   }
   return true;
@@ -171,7 +173,8 @@ function circleHits(x: number, z: number, box: OBB) {
 }
 
 export function playerBlocked(x: number, z: number, items: Item[]) {
-  for (const item of items) for (const box of itemObbs(item)) if (circleHits(x, z, box)) return true;
+  for (const item of items)
+    for (const box of itemObbs(item)) if (circleHits(x, z, box)) return true;
   for (const box of wallObbs()) if (circleHits(x, z, box)) return true;
   return false;
 }
@@ -185,9 +188,14 @@ export function slide(x: number, z: number, nx: number, nz: number, items: Item[
 
 export function freeSpot(items: Item[], kind: Kind, y: number): [number, number, number] {
   for (let i = 0; i < 48; i++) {
-    const position: [number, number, number] = [-2.4 + (i % 8) * 0.6, y, 1.7 - Math.floor(i / 8) * 0.55];
+    const position: [number, number, number] = [
+      -2.4 + (i % 8) * 0.6,
+      y,
+      1.7 - Math.floor(i / 8) * 0.55,
+    ];
     const trial: Item = { id: "spawn", kind, position, rotationY: 0 };
-    if (penalty(trial, items) === 0 && !playerBlocked(position[0], position[2] + 0.7, items)) return position;
+    if (penalty(trial, items) === 0 && !playerBlocked(position[0], position[2] + 0.7, items))
+      return position;
   }
   return [0, y, 1.6];
 }

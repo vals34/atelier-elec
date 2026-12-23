@@ -44,20 +44,38 @@ export function Hud() {
           <h1 className="text-sm font-semibold leading-tight">L’atelier qu’on réagence</h1>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line/80 bg-bg/75 p-1 shadow-lg backdrop-blur-md">
-          <button type="button" className={tab(mode === "arrange")} onClick={() => useWorkshop.getState().setMode("arrange")}>
+          <button
+            type="button"
+            className={tab(mode === "arrange")}
+            onClick={() => useWorkshop.getState().setMode("arrange")}
+          >
             <LayoutGrid className="size-3.5" aria-hidden="true" />
             Agencer
           </button>
-          <button type="button" className={tab(mode === "cinema")} onClick={() => useWorkshop.getState().setMode("cinema")}>
+          <button
+            type="button"
+            className={tab(mode === "cinema")}
+            onClick={() => useWorkshop.getState().setMode("cinema")}
+          >
             <Orbit className="size-3.5" aria-hidden="true" />
             Regarder
           </button>
-          <button type="button" className={tab(mode === "visit")} onClick={() => useWorkshop.getState().setMode("visit")}>
+          <button
+            type="button"
+            className={tab(mode === "visit")}
+            onClick={() => useWorkshop.getState().setMode("visit")}
+          >
             <PersonStanding className="size-3.5" aria-hidden="true" />
             Visiter
           </button>
-          <button type="button" className={tab(quality === "high")} onClick={() => useQuality.getState().toggle()}>
-            <span className="hidden sm:inline">{quality === "high" ? "Détail élevé" : "Détail fluide"}</span>
+          <button
+            type="button"
+            className={tab(quality === "high")}
+            onClick={() => useQuality.getState().toggle()}
+          >
+            <span className="hidden sm:inline">
+              {quality === "high" ? "Détail élevé" : "Détail fluide"}
+            </span>
             <span className="sm:hidden">{quality === "high" ? "Élevé" : "Fluide"}</span>
           </button>
           <button
@@ -100,24 +118,48 @@ export function Hud() {
           </button>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="flex-1 rounded-md bg-accent px-2 py-2 text-sm text-bg" onClick={() => useWorkshop.getState().applyPreset("ideal")}>
+          <button
+            type="button"
+            className="flex-1 rounded-md bg-accent px-2 py-2 text-sm text-bg"
+            onClick={() => useWorkshop.getState().applyPreset("ideal")}
+          >
             Idéal
           </button>
-          <button type="button" className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().applyPreset("beginner")}>
+          <button
+            type="button"
+            className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-sm"
+            onClick={() => useWorkshop.getState().applyPreset("beginner")}
+          >
             Débutant
           </button>
-          <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().applyPreset("empty")}>
+          <button
+            type="button"
+            className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+            onClick={() => useWorkshop.getState().applyPreset("empty")}
+          >
             Vide
           </button>
         </div>
         <div className="flex gap-2">
-          <button type="button" className={tab(hand === "right")} onClick={() => useWorkshop.getState().setHand("right")}>
+          <button
+            type="button"
+            className={tab(hand === "right")}
+            onClick={() => useWorkshop.getState().setHand("right")}
+          >
             Droitier
           </button>
-          <button type="button" className={tab(hand === "left")} onClick={() => useWorkshop.getState().setHand("left")}>
+          <button
+            type="button"
+            className={tab(hand === "left")}
+            onClick={() => useWorkshop.getState().setHand("left")}
+          >
             Gaucher
           </button>
-          <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().mirror()}>
+          <button
+            type="button"
+            className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+            onClick={() => useWorkshop.getState().mirror()}
+          >
             Miroir
           </button>
         </div>
@@ -178,7 +220,7 @@ export function Hud() {
             <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-fg/80" />
           </div>
           <p className="pointer-events-none absolute left-1/2 top-[4.6rem] z-10 max-w-md -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-fg/90">
-            Cliquez pour incarner. ZQSD, flèches ou joystick. Le clic au centre ouvre la fiche. Échap lâche la souris.
+            ZQSD, flèches ou joystick pour marcher · souris ou doigt pour regarder · clic pour ouvrir une fiche · V : vue extérieure · Échap : lâcher la souris
           </p>
           <Joystick />
         </>
@@ -191,8 +233,9 @@ export function Hud() {
       )}
 
       {mode === "arrange" && (
-        <p className="pointer-events-none absolute left-1/2 top-[4.6rem] z-10 hidden max-w-lg -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-muted md:block">
-          Glissez pour tourner · molette pour zoomer · survol pour le nom · clic puis gizmo pour déplacer
+        <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 hidden max-w-2xl -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-muted md:block">
+          Glissez pour tourner · molette pour zoomer · survol pour le nom · clic puis gizmo pour
+          déplacer
         </p>
       )}
     </div>
@@ -202,13 +245,25 @@ export function Hud() {
 function FileActions({ onDownload, onImport }: { onDownload: () => void; onImport: () => void }) {
   return (
     <>
-      <button type="button" className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md" onClick={() => useWorkshop.getState().undo()}>
+      <button
+        type="button"
+        className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md"
+        onClick={() => useWorkshop.getState().undo()}
+      >
         Annuler
       </button>
-      <button type="button" className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md" onClick={onDownload}>
+      <button
+        type="button"
+        className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md"
+        onClick={onDownload}
+      >
         Exporter
       </button>
-      <button type="button" className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md" onClick={onImport}>
+      <button
+        type="button"
+        className="rounded-md bg-bg/80 px-2 py-2 text-sm backdrop-blur-md"
+        onClick={onImport}
+      >
         Importer
       </button>
     </>
@@ -238,17 +293,27 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
   const fileRef = useRef<HTMLInputElement>(null);
   if (!item) return null;
   return (
-    <div className={`pointer-events-auto absolute left-3 z-20 w-[min(22rem,calc(100%-6.5rem))] rounded-xl border border-line bg-surface/95 p-3 shadow-2xl backdrop-blur-md ${mode === "visit" ? "bottom-36 md:bottom-4" : "bottom-14 md:bottom-4"}`}>
+    <div
+      className={`pointer-events-auto absolute left-3 z-20 w-[min(22rem,calc(100%-6.5rem))] rounded-xl border border-line bg-surface/95 p-3 shadow-2xl backdrop-blur-md ${mode === "visit" ? "bottom-36 md:bottom-4" : "bottom-14 md:bottom-4"}`}
+    >
       <p className="font-mono text-[11px] tracking-wide text-accent">FICHE</p>
       <h2 className="text-sm font-semibold">{info.label}</h2>
       <p className="mt-1 text-xs text-muted">{info.tip}</p>
       {mode === "arrange" && (
         <>
           <div className="mt-2 flex gap-2">
-            <button type="button" className={tab(gizmo === "translate")} onClick={() => useWorkshop.getState().setGizmo("translate")}>
+            <button
+              type="button"
+              className={tab(gizmo === "translate")}
+              onClick={() => useWorkshop.getState().setGizmo("translate")}
+            >
               Déplacer
             </button>
-            <button type="button" className={tab(gizmo === "rotate")} onClick={() => useWorkshop.getState().setGizmo("rotate")}>
+            <button
+              type="button"
+              className={tab(gizmo === "rotate")}
+              onClick={() => useWorkshop.getState().setGizmo("rotate")}
+            >
               Tourner
             </button>
           </div>
@@ -256,14 +321,18 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
             <button
               type="button"
               className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-xs"
-              onClick={() => useWorkshop.getState().nudge(id, [item.position[0], BENCH_Y, item.position[2]])}
+              onClick={() =>
+                useWorkshop.getState().nudge(id, [item.position[0], BENCH_Y, item.position[2]])
+              }
             >
               Sur l’établi
             </button>
             <button
               type="button"
               className="flex-1 rounded-md bg-surface-2 px-2 py-2 text-xs"
-              onClick={() => useWorkshop.getState().nudge(id, [item.position[0], 0, item.position[2]])}
+              onClick={() =>
+                useWorkshop.getState().nudge(id, [item.position[0], 0, item.position[2]])
+              }
             >
               Au sol
             </button>
@@ -274,15 +343,27 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
       <div className="mt-2 flex flex-wrap gap-2">
         {mode === "arrange" && (
           <>
-            <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().duplicate(id)}>
+            <button
+              type="button"
+              className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+              onClick={() => useWorkshop.getState().duplicate(id)}
+            >
               Dupliquer
             </button>
-            <button type="button" className="rounded-md bg-bad/20 px-2 py-2 text-sm text-bad" onClick={() => useWorkshop.getState().remove(id)}>
+            <button
+              type="button"
+              className="rounded-md bg-bad/20 px-2 py-2 text-sm text-bad"
+              onClick={() => useWorkshop.getState().remove(id)}
+            >
               Retirer
             </button>
           </>
         )}
-        <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => useWorkshop.getState().undo()}>
+        <button
+          type="button"
+          className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+          onClick={() => useWorkshop.getState().undo()}
+        >
           Annuler
         </button>
         <button
@@ -291,7 +372,9 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
           onClick={() => {
             const items = useWorkshop.getState().items;
             const hand = useWorkshop.getState().hand;
-            const blob = new Blob([JSON.stringify({ items, hand }, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ items, hand }, null, 2)], {
+              type: "application/json",
+            });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
             a.download = "atelier-elec.json";
@@ -301,7 +384,11 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
         >
           Exporter
         </button>
-        <button type="button" className="rounded-md bg-surface-2 px-2 py-2 text-sm" onClick={() => fileRef.current?.click()}>
+        <button
+          type="button"
+          className="rounded-md bg-surface-2 px-2 py-2 text-sm"
+          onClick={() => fileRef.current?.click()}
+        >
           Importer
         </button>
         <input
@@ -315,7 +402,9 @@ function Selection({ id, kind, y, mode }: { id: string; kind: Kind; y: number; m
             file
               .text()
               .then((text) => {
-                const data = JSON.parse(text) as { items?: ReturnType<typeof useWorkshop.getState>["items"] };
+                const data = JSON.parse(text) as {
+                  items?: ReturnType<typeof useWorkshop.getState>["items"];
+                };
                 if (Array.isArray(data.items)) useWorkshop.getState().replaceAll(data.items);
               })
               .catch(() => undefined);

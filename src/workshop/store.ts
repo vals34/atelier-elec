@@ -5,7 +5,7 @@ import { freeSpot, penalty, snapHeight } from "./physics";
 export type Mode = "arrange" | "visit" | "cinema";
 export type Gizmo = "translate" | "rotate";
 
-const KEY = "atelier-elec-v1";
+const KEY = "atelier-elec-v2";
 
 function uid(kind: string) {
   return `${kind}-${Math.random().toString(36).slice(2, 8)}`;
