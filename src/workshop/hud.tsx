@@ -219,7 +219,7 @@ export function Hud() {
             <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-fg/80" />
             <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-fg/80" />
           </div>
-          <p className="pointer-events-none absolute left-1/2 top-[4.6rem] z-10 max-w-md -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-fg/90">
+          <p className="pointer-events-none absolute left-1/2 top-[10rem] z-10 w-max max-w-[min(28rem,calc(100%-1.5rem))] md:top-[4.6rem] -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-fg/90">
             ZQSD, flèches ou joystick pour marcher · souris ou doigt pour regarder · clic pour ouvrir une fiche · V : vue extérieure · Échap : lâcher la souris
           </p>
           <Joystick />
@@ -227,7 +227,7 @@ export function Hud() {
       )}
 
       {mode === "cinema" && (
-        <p className="pointer-events-none absolute left-1/2 top-[4.6rem] z-10 max-w-md -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-fg/90">
+        <p className="pointer-events-none absolute left-1/2 top-[10rem] z-10 w-max max-w-[min(28rem,calc(100%-1.5rem))] md:top-[4.6rem] -translate-x-1/2 rounded-md bg-bg/70 px-3 py-1.5 text-center text-xs text-fg/90">
           La caméra tourne autour du poste. Cliquez un objet pour lire sa fiche.
         </p>
       )}
